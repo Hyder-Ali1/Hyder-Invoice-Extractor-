@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>InvoiceScan AI Pro</title>
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --success: #10b981; --warn: #f59e0b; --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { background: var(--card); padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    .container { padding: 14px; max-width: 900px; margin: auto; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 8px; font-weight: 600; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 12px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea { background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+    input, select { width: 100%; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: left; }
+    th { background: #0f172a; color: var(--muted); }
+    .highlight-doubt { background: rgba(245, 158, 11, 0.25) !important; }
+    .highlight-error { background: rgba(239, 68, 68, 0.28) !important; border: 1px solid var(--danger) !important; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .badge-err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .small { font-size: 12px; color: var(--muted); }
+    #statusBar { padding: 10px; border-radius: 8px; background: #0f172a; margin-top: 10px; font-size: 13px; display: none; white-space: pre-wrap; }
+    .inv-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chk-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .chk-label input { width: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>InvoiceScan AI Pro</h1>
+  <span class="badge badge-ok" id="invCountBadge">0 Invoices</span>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="scan">1. Scan</button>
+    <button class="tab-btn" data-tab="invoices">2. Invoices</button>
+    <button class="tab-btn" data-tab="master">3. Master Items</button>
+    <button class="tab-btn" data-tab="memory">4. AI Memory</button>
+    <button class="tab-btn" data-tab="settings">5. API Key</button>
+  </div>
+
+  <!-- TAB 1: SCAN -->
+  <div id="tab-scan" class="section active">
+    <div class="card">
+      <div class="btn-row" style="margin-bottom:10px;">
+        <select id="bookFormat" style="max-width:180px;">
+          <option value="18">Book Format: 18 Items</option>
+          <option value="25">Book Format: 25 Items</option>
+        </select>
+        <label class="chk-label">
+          <input type="checkbox" id="exportUnmatched" checked />
+          Include unmatched items in Excel
+        </label>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" />
+        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btnCamera">📷 Take Photo</button>
+        <button class="btn-primary" id="btnGallery">🖼️ Upload 1–100 Photos</button>
+        <button class="btn-success" id="btnExportTop">📥 Export Excel (.xlsx)</button>
+      </div>
+      <div id="statusBar"></div>
+    </div>
+    <div class="card small">
+      <b>Auto Rules Active:</b>
+      <br>• <b>Dozen & Fractions:</b> "1dz" / "1d" = 12 pcs, "1/2" = 0.5.
+      <br>• <b>K.D. + Fils:</b> Combines K.D. and Fils (e.g., 1 + 250 = 1.250; dash + 500 = 0.500).
+      <br>• <b>Master Matching:</b> Checks exact & partial match against Master Items.
+      <br>• <b>Self-Learning:</b> Editing a name in Tab 2 saves it to AI Memory forever.
+    </div>
+  </div>
+
+  <!-- TAB 2: INVOICES -->
+  <div id="tab-invoices" class="section">
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="btn-success" id="btnExportTab2">📥 Download Single Excel (.xlsx)</button>
+      <button class="btn-danger" id="btnClearAll">Clear All Invoices</button>
+    </div>
+    <div id="invoicesList"></div>
+  </div>
+
+  <!-- TAB 3: MASTER ITEMS -->
+  <div id="tab-master" class="section">
+    <div class="card">
+      <div class="btn-row">
+        <input type="text" id="newMasterItem" placeholder="Add Master Item Name with Size (e.g. Dove Soap 100g)" style="flex:1;" />
+        <button class="btn-primary" id="btnAddMaster">+ Add</button>
+      </div>
+      <div class="small" style="margin-top:8px;">Or bulk paste (one item per line):</div>
+      <textarea id="bulkMaster" rows="3" style="width:100%;margin-top:4px;padding:8px;"></textarea>
+      <button class="btn-primary" style="margin-top:6px;" id="btnBulkMaster">Bulk Import</button>
+    </div>
+    <div class="card">
+      <table id="masterTable">
+        <thead><tr><th>#</th><th>Master Item Name (with Size)</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: AI SELF-LEARNING MEMORY -->
+  <div id="tab-memory" class="section">
+    <div class="card small">
+      Whenever you fix a misread item name in <b>Invoices</b>, the system remembers <i>Raw Handwriting → Correct Master Name</i> and auto-applies it to future scans.
+    </div>
+    <div class="card">
+      <table id="memoryTable">
+        <thead><tr><th>Misread / Raw Text</th><th>Auto-Corrected To</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: API KEY -->
+  <div id="tab-settings" class="section">
+    <div class="card">
+      <label class="small">Gemini API Key (saved locally on your S24 Ultra only):</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="margin:8px 0;" />
+      <button class="btn-primary" id="btnSaveKey">Save Key</button>
+      <div id="keyMsg" class="small" style="margin-top:6px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  function safeParse(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  let masterItems = safeParse('is_master', []);
+  let aiMemory = safeParse('is_memory', {});
+  let invoices = safeParse('is_invoices', []);
+  let geminiKey = localStorage.getItem('is_api_key') || '';
+  let includeUnmatchedInExcel = safeParse('is_exp_unmatched', true);
+
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const exportUnmatchedEl = document.getElementById('exportUnmatched');
+  if (apiKeyInput) apiKeyInput.value = geminiKey;
+  if (exportUnmatchedEl) exportUnmatchedEl.checked = Boolean(includeUnmatchedInExcel);
+
+  function saveState() {
+    try {
+      localStorage.setItem('is_master', JSON.stringify(masterItems));
+      localStorage.setItem('is_memory', JSON.stringify(aiMemory));
+      localStorage.setItem('is_invoices', JSON.stringify(invoices));
+    } catch (e) {}
+    const badge = document.getElementById('invCountBadge');
+    if (badge) badge.textContent = invoices.length + ' Invoices';
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    const sec = document.getElementById('tab-' + id);
+    if (sec) sec.classList.add('active');
+    renderAll();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnCamera').addEventListener('click', () => {
+    const el = document.getElementById('cameraInput');
+    el.value = '';
+    el.click();
+  });
+
+  document.getElementById('btnGallery').addEventListener('click', () => {
+    const el = document.getElementById('galleryInput');
+    el.value = '';
+    el.click();
+  });
+
+  document.getElementById('cameraInput').addEventListener('change', e => handleFiles(e.target.files));
+  document.getElementById('galleryInput').addEventListener('change', e => handleFiles(e.target.files));
+
+  exportUnmatchedEl.addEventListener('change', () => {
+    includeUnmatchedInExcel = exportUnmatchedEl.checked;
+    try { localStorage.setItem('is_exp_unmatched', JSON.stringify(includeUnmatchedInExcel)); } catch (e) {}
+  });
+
+  document.getElementById('btnSaveKey').addEventListener('click', () => {
+    geminiKey = apiKeyInput.value.trim();
+    try { localStorage.setItem('is_api_key', geminiKey); } catch (e) {}
+    document.getElementById('keyMsg').textContent = geminiKey ? '✅ API Key saved!' : 'Key cleared.';
+  });
+
+  function parseQty(raw) {
+    if (raw === null || raw === undefined) return { val: 0, text: '' };
+    const s = String(raw).trim().toLowerCase();
+    const fracMatch = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (fracMatch) {
+      const denom = parseFloat(fracMatch[2]);
+      return { val: denom ? parseFloat(fracMatch[1]) / denom : 0, text: String(raw) };
+    }
+    const dzMatch = s.match(/^(\d+(?:\.\d+)?)\s*(dz|d|doz|dozen)\b/);
+    if (dzMatch) return { val: parseFloat(dzMatch[1]) * 12, text: raw + ' (×12)' };
+    const numMatch = s.match(/\d+(?:\.\d+)?/);
+    return { val: numMatch ? parseFloat(numMatch[0]) : 0, text: String(raw) };
+  }
+
+  function parseMoney(val) {
+    if (typeof val === 'number') return isFinite(val) ? val : 0;
+    const cleaned = String(val ?? '').replace(/[^0-9.-]/g, '');
+    const n = parseFloat(cleaned);
+    return isFinite(n) ? n : 0;
+  }
+
+  function normalizeText(t) {
+    return String(t || '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function applyLearningAndMaster(rawName) {
+    const key = normalizeText(rawName);
+    if (aiMemory[key]) return { name: aiMemory[key], matched: true, learned: true };
+    if (!masterItems.length) return { name: rawName, matched: true, learned: false };
+    const exact = masterItems.find(m => normalizeText(m) === key);
+    if (exact) return { name: exact, matched: true, learned: false };
+    const partial = masterItems.find(m => {
+      const nm = normalizeText(m);
+      return nm && key && (nm.includes(key) || key.includes(nm));
+    });
+    if (partial) return { name: partial, matched: true, learned: false };
+    return { name: rawName, matched: false, learned: false };
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function extractJsonBlock(rawText) {
+    const fenced = String(rawText || '').match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = fenced ? fenced[1].trim() : String(rawText || '').trim();
+    const firstBrace = candidate.indexOf('{');
+    const lastBrace = candidate.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    }
+    return JSON.parse(candidate);
+  }
+
+  async function handleFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    if (!geminiKey) {
+      alert('Please enter your Gemini API Key in Tab 5 (API Key) first.');
+      switchTab('settings');
+      return;
+    }
+    const status = document.getElementById('statusBar');
+    status.style.display = 'block';
+    const maxRows = document.getElementById('bookFormat').value;
+    let processedCount = 0;
+
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i];
+      status.textContent = `⏳ Scanning ${i + 1} of ${fileList.length}: ${file.name}...`;
+      try {
+        const b64 = await fileToBase64(file);
+        const prompt = `You are reading a handwritten cash invoice (${maxRows}-row book format, often in K.D. and Fils).
+Extract EVERY filled item row from S.No. 1 downward—do NOT skip rows and do NOT return only the grand total.
+If a row has K.D. and Fils columns, combine them into a decimal number (e.g., K.D. 1 and Fils 250 -> 1.250; blank/dash K.D. and Fils 500 -> 0.500).
+Keep qtyRaw exact as written (such as "1dz", "1/2", "3", "8").
+
+Return ONLY valid JSON in this exact schema:
+{
+  "invoiceNo": "string",
+  "date": "string",
+  "grandTotal": 0,
+  "grandTotalDoubt": false,
+  "items": [
+    { "name": "item description with size", "qtyRaw": "string", "total": 0, "doubt": false }
+  ]
+}
+Set doubt=true if any word, number, or fils value is unclear. Never invent rows that are blank.`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 4096,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error?.message || `HTTP ${res.status}`);
+        }
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = extractJsonBlock(text);
+
+        const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+        const items = rawItems.map(it => {
+          const learned = applyLearningAndMaster(it.name);
+          const q = parseQty(it.qtyRaw);
+          return {
+            rawName: it.name || '',
+            name: learned.name || '',
+            qtyRaw: it.qtyRaw ?? '',
+            qty: q.val,
+            total: parseMoney(it.total),
+            doubt: Boolean(it.doubt) || !learned.matched,
+            matched: learned.matched
+          };
+        });
+
+        invoices.push({
+          id: 'INV-' + (invoices.length + 1),
+          fileName: file.name,
+          invoiceNo: parsed.invoiceNo || ('INV-' + (invoices.length + 1)),
+          date: parsed.date || new Date().toLocaleDateString(),
+          grandTotal: parseMoney(parsed.grandTotal),
+          grandTotalDoubt: Boolean(parsed.grandTotalDoubt),
+          items
+        });
+        processedCount++;
+        saveState();
+      } catch (err) {
+        status.textContent = `❌ Error on ${file.name}: ${err.message}`;
+        return;
+      }
+    }
+    status.textContent = `✅ Done! ${processedCount} invoice(s) processed. Check Tab 2 (Invoices).`;
+    renderAll();
+  }
+
+  function addMasterItem() {
+    const input = document.getElementById('newMasterItem');
+    const v = input.value.trim();
+    if (!v) return;
+    if (!masterItems.some(m => normalizeText(m) === normalizeText(v))) masterItems.push(v);
+    input.value = '';
+    saveState();
+    renderMaster();
+  }
+
+  function bulkAddMaster() {
+    const area = document.getElementById('bulkMaster');
+    const lines = area.value.split('\n').map(l => l.trim()).filter(Boolean);
+    lines.forEach(v => { if (!masterItems.some(m => normalizeText(m) === normalizeText(v))) masterItems.push(v); });
+    area.value = '';
+    saveState();
+    renderMaster();
+  }
+
+  document.getElementById('btnAddMaster').addEventListener('click', addMasterItem);
+  document.getElementById('btnBulkMaster').addEventListener('click', bulkAddMaster);
+  document.getElementById('btnExportTop').addEventListener('click', exportAllToExcel);
+  document.getElementById('btnExportTab2').addEventListener('click', exportAllToExcel);
+  document.getElementById('btnClearAll').addEventListener('click', () => {
+    if (confirm('Delete all scanned invoices?')) {
+      invoices = [];
+      saveState();
+      renderInvoices();
+    }
+  });
+
+  function renderInvoices() {
+    const wrap = document.getElementById('invoicesList');
+    if (!invoices.length) {
+      wrap.innerHTML = '<div class="card small">No invoices scanned yet.</div>';
+      return;
+    }
+    wrap.innerHTML = '';
+    invoices.forEach((inv, ii) => {
+      const calcTotal = inv.items.reduce((s, it) => s + parseMoney(it.total), 0);
+      const mismatch = Math.abs(calcTotal - inv.grandTotal) > 0.01;
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'inv-header';
+      header.innerHTML = `<div><b>${inv.invoiceNo}</b> <span class="small">(${inv.date})</span> ${mismatch ? '<span class="badge badge-err">TOTAL MISMATCH</span>' : '<span class="badge badge-ok">TOTAL MATCHED</span>'}</div>`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        invoices.splice(ii, 1);
+        saveState();
+        renderInvoices();
+      });
+      header.appendChild(delBtn);
+      card.appendChild(header);
+
+      const tbl = document.createElement('table');
+      tbl.innerHTML = '<thead><tr><th>Name with Size</th><th>Qty (1dz=12)</th><th>Total</th></tr></thead><tbody></tbody>';
+      const tbody = tbl.querySelector('tbody');
+
+      if (!inv.items.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="small">No line items extracted.</td></tr>';
+      } else {
+        inv.items.forEach((it, idx) => {
+          const tr = document.createElement('tr');
+          if (it.doubt) tr.className = 'highlight-doubt';
+
+          const tdName = document.createElement('td');
+          const inpName = document.createElement('input');
+          inpName.value = it.name || '';
+          inpName.addEventListener('change', () => {
+            const oldKey = normalizeText(it.rawName);
+            it.name = inpName.value.trim();
+            const learned = applyLearningAndMaster(it.name);
+            it.matched = learned.matched;
+            it.doubt = !learned.matched;
+            if (oldKey && oldKey !== normalizeText(it.name)) aiMemory[oldKey] = it.name;
+            saveState();
+            renderInvoices();
+          });
+          tdName.appendChild(inpName);
+
+          const tdQty = document.createElement('td');
+          const inpQty = document.createElement('input');
+          inpQty.value = it.qtyRaw ?? '';
+          inpQty.addEventListener('change', () => {
+        
