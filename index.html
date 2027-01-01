@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>InvoiceScan AI Pro</title>
   <meta name="theme-color" content="#0f172a" />
-  <!-- SheetJS for real .xlsx Excel export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -28,20 +27,23 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 12px; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input, select { background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 14px; width: 100%; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea { background: #0f172a; color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+    input, select { width: 100%; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid var(--border); padding: 6px; text-align: left; }
     th { background: #0f172a; color: var(--muted); }
-    .highlight-doubt { background: rgba(245, 158, 11, 0.25) !important; border: 1px solid var(--warn) !important; }
+    .highlight-doubt { background: rgba(245, 158, 11, 0.25) !important; }
     .highlight-error { background: rgba(239, 68, 68, 0.28) !important; border: 1px solid var(--danger) !important; }
     .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
     .badge-err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .small { font-size: 12px; color: var(--muted); }
-    #statusBar { padding: 10px; border-radius: 8px; background: #0f172a; margin-top: 10px; font-size: 13px; display: none; }
+    #statusBar { padding: 10px; border-radius: 8px; background: #0f172a; margin-top: 10px; font-size: 13px; display: none; white-space: pre-wrap; }
     .inv-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chk-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .chk-label input { width: auto; }
   </style>
 </head>
 <body>
@@ -68,6 +70,10 @@
           <option value="18">Book Format: 18 Items</option>
           <option value="25">Book Format: 25 Items</option>
         </select>
+        <label class="chk-label">
+          <input type="checkbox" id="exportUnmatched" checked onchange="saveExportPref()" />
+          Include unmatched items in Excel (mark UNMATCHED)
+        </label>
         <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFiles(this.files)" />
         <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
       </div>
@@ -80,9 +86,9 @@
     </div>
     <div class="card small">
       <b>Auto Rules Active:</b>
-      <br>• <b>Dozen:</b> "1dz" / "1d" auto-converts to 12 pcs.
-      <br>• <b>Master Filter:</b> Only items matching Master Sheet appear in final Excel (unmatched rows highlighted in yellow).
-      <br>• <b>Total Match:</b> Sum of items vs written Grand Total auto-checked (mismatch highlighted in red).
+      <br>• <b>Dozen & Fractions:</b> "1dz" / "1d" = 12 pcs, "1/2" = 0.5.
+      <br>• <b>K.D. + Fils:</b> Combines K.D. and Fils (e.g., 1 + 250 = 1.250; dash + 500 = 0.500).
+      <br>• <b>Master Matching:</b> Checks exact & partial match against Master Items; unmatched rows stay visible and can be exported or filtered.
       <br>• <b>Self-Learning:</b> Editing a name in Tab 2 saves it to AI Memory forever.
     </div>
   </div>
@@ -104,7 +110,7 @@
         <button class="btn-primary" onclick="addMasterItem()">+ Add</button>
       </div>
       <div class="small" style="margin-top:8px;">Or bulk paste (one item per line):</div>
-      <textarea id="bulkMaster" rows="3" style="width:100%;margin-top:4px;background:#0f172a;color:#fff;border:1px solid var(--border);border-radius:6px;padding:8px;"></textarea>
+      <textarea id="bulkMaster" rows="3" style="width:100%;margin-top:4px;padding:8px;"></textarea>
       <button class="btn-primary" style="margin-top:6px;" onclick="bulkAddMaster()">Bulk Import</button>
     </div>
     <div class="card">
@@ -144,9 +150,16 @@
   let aiMemory = JSON.parse(localStorage.getItem('is_memory') || '{}');
   let invoices = JSON.parse(localStorage.getItem('is_invoices') || '[]');
   let geminiKey = localStorage.getItem('is_api_key') || '';
+  let includeUnmatchedInExcel = JSON.parse(localStorage.getItem('is_exp_unmatched') ?? 'true');
 
   document.getElementById('apiKeyInput').value = geminiKey;
+  document.getElementById('exportUnmatched').checked = includeUnmatchedInExcel;
   renderAll();
+
+  function saveExportPref() {
+    includeUnmatchedInExcel = document.getElementById('exportUnmatched').checked;
+    localStorage.setItem('is_exp_unmatched', JSON.stringify(includeUnmatchedInExcel));
+  }
 
   function saveState() {
     localStorage.setItem('is_master', JSON.stringify(masterItems));
@@ -172,14 +185,26 @@
   function parseQty(raw) {
     if (raw === null || raw === undefined) return { val: 0, text: '' };
     const s = String(raw).trim().toLowerCase();
-    const dzMatch = s.match(/^(\d+(\.\d+)?)\s*(dz|d|doz|dozen)\b/);
+    const fracMatch = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (fracMatch) {
+      const denom = parseFloat(fracMatch[2]);
+      return { val: denom ? parseFloat(fracMatch[1]) / denom : 0, text: String(raw) };
+    }
+    const dzMatch = s.match(/^(\d+(?:\.\d+)?)\s*(dz|d|doz|dozen)\b/);
     if (dzMatch) return { val: parseFloat(dzMatch[1]) * 12, text: raw + ' (×12)' };
-    const numMatch = s.match(/\d+(\.\d+)?/);
+    const numMatch = s.match(/\d+(?:\.\d+)?/);
     return { val: numMatch ? parseFloat(numMatch[0]) : 0, text: String(raw) };
   }
 
+  function parseMoney(val) {
+    if (typeof val === 'number') return isFinite(val) ? val : 0;
+    const cleaned = String(val ?? '').replace(/[^0-9.-]/g, '');
+    const n = parseFloat(cleaned);
+    return isFinite(n) ? n : 0;
+  }
+
   function normalizeText(t) {
-    return String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return String(t || '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   function applyLearningAndMaster(rawName) {
@@ -187,8 +212,18 @@
     if (aiMemory[key]) {
       return { name: aiMemory[key], matched: true, learned: true };
     }
-    const found = masterItems.find(m => normalizeText(m) === key);
-    if (found) return { name: found, matched: true, learned: false };
+    if (!masterItems.length) {
+      return { name: rawName, matched: true, learned: false };
+    }
+    const exact = masterItems.find(m => normalizeText(m) === key);
+    if (exact) return { name: exact, matched: true, learned: false };
+
+    const partial = masterItems.find(m => {
+      const nm = normalizeText(m);
+      return nm && key && (nm.includes(key) || key.includes(nm));
+    });
+    if (partial) return { name: partial, matched: true, learned: false };
+
     return { name: rawName, matched: false, learned: false };
   }
 
@@ -199,6 +234,17 @@
       r.onerror = reject;
       r.readAsDataURL(file);
     });
+  }
+
+  function extractJsonBlock(rawText) {
+    const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = fenced ? fenced[1].trim() : rawText.trim();
+    const firstBrace = candidate.indexOf('{');
+    const lastBrace = candidate.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    }
+    return JSON.parse(candidate);
   }
 
   async function handleFiles(fileList) {
@@ -216,39 +262,52 @@
       status.textContent = `⏳ Scanning ${i + 1} of ${fileList.length}: ${file.name}...`;
       try {
         const b64 = await fileToBase64(file);
-        const prompt = `Extract this handwritten invoice (${maxRows}-item book format). Return STRICT JSON ONLY (no markdown, no explanation):
+        const prompt = `You are reading a handwritten cash invoice (${maxRows}-row book format, often in K.D. and Fils).
+Extract EVERY filled item row from S.No. 1 downward—do NOT skip rows and do NOT return only the grand total.
+If a row has K.D. and Fils columns, combine them into a decimal number (e.g., K.D. 1 and Fils 250 -> 1.250; blank/dash K.D. and Fils 500 -> 0.500).
+Keep qtyRaw exact as written (such as "1dz", "1/2", "3", "8").
+
+Return ONLY valid JSON in this exact schema:
 {
-  "invoiceNo": "string or empty",
-  "date": "string or empty",
-  "grandTotal": number,
-  "grandTotalDoubt": boolean,
+  "invoiceNo": "string",
+  "date": "string",
+  "grandTotal": 0,
+  "grandTotalDoubt": false,
   "items": [
-    { "name": "item name with size", "qtyRaw": "exact qty e.g. 1dz or 5", "total": number, "doubt": boolean }
+    { "name": "item description with size", "qtyRaw": "string", "total": 0, "doubt": false }
   ]
 }
-Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slightly unclear. Do not invent rows.`;
+Set doubt=true if any word, number, or fils value is unclear. Never invent rows that are blank.`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }]
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 4096,
+              responseMimeType: 'application/json'
+            }
           })
         });
         const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error?.message || `HTTP ${res.status}`);
+        }
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const cleanJson = text.replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(cleanJson);
+        const parsed = extractJsonBlock(text);
 
-        const items = (parsed.items || []).map(it => {
+        const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+        const items = rawItems.map(it => {
           const learned = applyLearningAndMaster(it.name);
           const q = parseQty(it.qtyRaw);
           return {
-            rawName: it.name,
-            name: learned.name,
-            qtyRaw: it.qtyRaw,
+            rawName: it.name || '',
+            name: learned.name || '',
+            qtyRaw: it.qtyRaw ?? '',
             qty: q.val,
-            total: Number(it.total) || 0,
+            total: parseMoney(it.total),
             doubt: Boolean(it.doubt) || !learned.matched,
             matched: learned.matched
           };
@@ -259,7 +318,7 @@ Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slight
           fileName: file.name,
           invoiceNo: parsed.invoiceNo || ('INV-' + (invoices.length + 1)),
           date: parsed.date || new Date().toLocaleDateString(),
-          grandTotal: Number(parsed.grandTotal) || 0,
+          grandTotal: parseMoney(parsed.grandTotal),
           grandTotalDoubt: Boolean(parsed.grandTotalDoubt),
           items
         });
@@ -277,9 +336,9 @@ Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slight
     if (field === 'name') {
       const oldKey = normalizeText(item.rawName);
       item.name = value.trim();
-      const inMaster = masterItems.some(m => normalizeText(m) === normalizeText(item.name));
-      item.matched = inMaster;
-      item.doubt = !inMaster;
+      const learned = applyLearningAndMaster(item.name);
+      item.matched = learned.matched;
+      item.doubt = !learned.matched;
       if (oldKey && oldKey !== normalizeText(item.name)) {
         aiMemory[oldKey] = item.name;
       }
@@ -287,7 +346,7 @@ Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slight
       item.qtyRaw = value;
       item.qty = parseQty(value).val;
     } else if (field === 'total') {
-      item.total = parseFloat(value) || 0;
+      item.total = parseMoney(value);
     }
     saveState();
     renderInvoices();
@@ -329,12 +388,12 @@ Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slight
     const wrap = document.getElementById('invoicesList');
     if (!invoices.length) { wrap.innerHTML = '<div class="card small">No invoices scanned yet.</div>'; return; }
     wrap.innerHTML = invoices.map((inv, ii) => {
-      const calcTotal = inv.items.reduce((s, it) => s + (Number(it.total) || 0), 0);
+      const calcTotal = inv.items.reduce((s, it) => s + parseMoney(it.total), 0);
       const mismatch = Math.abs(calcTotal - inv.grandTotal) > 0.01;
       const rows = inv.items.map((it, idx) => `
         <tr class="${it.doubt ? 'highlight-doubt' : ''}">
           <td><input value="${(it.name || '').replace(/"/g,'&quot;')}" onchange="updateItem(${ii},${idx},'name',this.value)" /></td>
-          <td><input value="${it.qtyRaw || ''}" onchange="updateItem(${ii},${idx},'qtyRaw',this.value)" /><span class="small"> = ${it.qty} pcs</span></td>
+          <td><input value="${String(it.qtyRaw || '').replace(/"/g,'&quot;')}" onchange="updateItem(${ii},${idx},'qtyRaw',this.value)" /><span class="small"> = ${it.qty} pcs</span></td>
           <td><input type="number" step="0.001" value="${it.total}" onchange="updateItem(${ii},${idx},'total',this.value)" /></td>
         </tr>`).join('');
       return `
@@ -345,7 +404,7 @@ Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slight
           </div>
           <table>
             <thead><tr><th>Name with Size</th><th>Qty (1dz=12)</th><th>Total</th></tr></thead>
-            <tbody>${rows}</tbody>
+            <tbody>${rows || '<tr><td colspan="3" class="small">No line items extracted.</td></tr>'}</tbody>
           </table>
           <div class="${mismatch || inv.grandTotalDoubt ? 'highlight-error' : ''}" style="margin-top:8px;padding:8px;border-radius:6px;display:flex;justify-content:space-between;font-size:13px;">
             <span>Calculated Sum: <b>${calcTotal.toFixed(3)}</b></span>
@@ -358,38 +417,10 @@ Rules: Read carefully. Set doubt=true if ANY handwriting digit or word is slight
   function renderMaster() {
     document.querySelector('#masterTable tbody').innerHTML = masterItems.map((m, i) => `
       <tr><td>${i+1}</td><td>${m}</td><td><button class="btn-danger" onclick="deleteMaster(${i})">Delete</button></td></tr>
-    `).join('') || '<tr><td colspan="3" class="small">No master items added yet.</td></tr>';
+    `).join('') || '<tr><td colspan="3" class="small">No master items added yet (all items pass through until added).</td></tr>';
   }
 
   function renderMemory() {
     const keys = Object.keys(aiMemory);
     document.querySelector('#memoryTable tbody').innerHTML = keys.map(k => `
-      <tr><td>${k}</td><td>${aiMemory[k]}</td><td><button class="btn-danger" onclick="deleteMemory('${k.replace(/'/g,"\\'")}')">Forget</button></td></tr>
-    `).join('') || '<tr><td colspan="3" class="small">No learned corrections yet.</td></tr>';
-  }
-
-  function renderAll() {
-    document.getElementById('invCountBadge').textContent = invoices.length + ' Invoices';
-    renderInvoices(); renderMaster(); renderMemory();
-  }
-
-  function exportAllToExcel() {
-    if (!invoices.length) { alert('No invoices to export!'); return; }
-    const rows = [['Invoice No', 'Date', 'Item Name (with Size)', 'Qty (Pieces)', 'Total', 'Status']];
-    invoices.forEach(inv => {
-      const calcTotal = inv.items.reduce((s, it) => s + (Number(it.total) || 0), 0);
-      inv.items.forEach(it => {
-        if (masterItems.length > 0 && !it.matched) return;
-        rows.push([inv.invoiceNo, inv.date, it.name, it.qty, it.total, it.doubt ? 'CHECK DOUBT' : 'OK']);
-      });
-      rows.push([inv.invoiceNo, inv.date, '--- GRAND TOTAL ---', '', inv.grandTotal, Math.abs(calcTotal - inv.grandTotal) > 0.01 ? 'MISMATCH' : 'MATCHED']);
-      rows.push(['', '', '', '', '', '']);
-    });
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Invoices');
-    XLSX.writeFile(wb, 'Daily_Invoices_' + new Date().toISOString().slice(0,10) + '.xlsx');
-  }
-</script>
-</body>
-</html>
+      <tr><td>${k}</td><td>${aiMemory[k]}</td><td><button class="btn-danger" onclick="deleteMemory('${k.repl
