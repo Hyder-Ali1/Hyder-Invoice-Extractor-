@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>InvoiceScan AI Pro</title>
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+    }
+    header {
+      background: var(--card);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .container {
+      padding: 14px;
+      max-width: 900px;
+      margin: auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input, select, textarea {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px;
+      text-align: left;
+    }
+    th {
+      background: #0f172a;
+      color: var(--muted);
+    }
+    .highlight-doubt {
+      background: rgba(245, 158, 11, 0.25) !important;
+    }
+    .highlight-error {
+      background: rgba(239, 68, 68, 0.28) !important;
+      border: 1px solid var(--danger) !important;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    .badge-err {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #statusBar {
+      padding: 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      margin-top: 10px;
+      font-size: 13px;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chk-label input {
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>InvoiceScan AI Pro</h1>
+  <span class="badge badge-ok" id="invCountBadge">0 Invoices</span>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" type="button" data-tab="scan">1. Scan</button>
+    <button class="tab-btn" type="button" data-tab="invoices">2. Invoices</button>
+    <button class="tab-btn" type="button" data-tab="master">3. Master Items</button>
+    <button class="tab-btn" type="button" data-tab="memory">4. AI Memory</button>
+    <button class="tab-btn" type="button" data-tab="settings">5. API Key</button>
+  </div>
+
+  <!-- TAB 1: SCAN -->
+  <div id="tab-scan" class="section active">
+    <div class="card">
+      <div class="btn-row" style="margin-bottom:10px;">
+        <select id="bookFormat" style="max-width:180px;">
+          <option value="18">Book Format: 18 Items</option>
+          <option value="25">Book Format: 25 Items</option>
+        </select>
+        <label class="chk-label">
+          <input type="checkbox" id="exportUnmatched" checked />
+          Include unmatched items in Excel
+        </label>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" />
+        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" type="button" id="btnCamera">Take Photo</button>
+        <button class="btn-primary" type="button" id="btnGallery">Upload 1-100 Photos</button>
+        <button class="btn-success" type="button" id="btnExportTop">Export Excel (.xlsx)</button>
+      </div>
+      <div id="statusBar"></div>
+    </div>
+    <div class="card small">
+      <b>Auto Rules Active:</b>
+      <br>• <b>Dozen & Fractions:</b> "1dz" / "1d" = 12 pcs, "1/2" = 0.5.
+      <br>• <b>K.D. + Fils:</b> Combines K.D. and Fils (e.g., 1 + 250 = 1.250; dash + 500 = 0.500).
+      <br>• <b>Master Matching:</b> Checks exact & partial match against Master Items.
+      <br>• <b>Self-Learning:</b> Editing a name in Tab 2 saves it to AI Memory forever.
+    </div>
+  </div>
+
+  <!-- TAB 2: INVOICES -->
+  <div id="tab-invoices" class="section">
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="btn-success" type="button" id="btnExportTab2">Download Single Excel (.xlsx)</button>
+      <button class="btn-danger" type="button" id="btnClearAll">Clear All Invoices</button>
+    </div>
+    <div id="invoicesList"></div>
+  </div>
+
+  <!-- TAB 3: MASTER ITEMS -->
+  <div id="tab-master" class="section">
+    <div class="card">
+      <div class="btn-row">
+        <input type="text" id="newMasterItem" placeholder="Add Master Item Name with Size (e.g. Dove Soap 100g)" style="flex:1;" />
+        <button class="btn-primary" type="button" id="btnAddMaster">+ Add</button>
+      </div>
+      <div class="small" style="margin-top:8px;">Or bulk paste (one item per line):</div>
+      <textarea id="bulkMaster" rows="3" style="width:100%;margin-top:4px;padding:8px;"></textarea>
+      <button class="btn-primary" type="button" style="margin-top:6px;" id="btnBulkMaster">Bulk Import</button>
+    </div>
+    <div class="card">
+      <table id="masterTable">
+        <thead><tr><th>#</th><th>Master Item Name (with Size)</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: AI SELF-LEARNING MEMORY -->
+  <div id="tab-memory" class="section">
+    <div class="card small">
+      Whenever you fix a misread item name in <b>Invoices</b>, the system remembers <i>Raw Handwriting to Correct Master Name</i> and auto-applies it to future scans.
+    </div>
+    <div class="card">
+      <table id="memoryTable">
+        <thead><tr><th>Misread / Raw Text</th><th>Auto-Corrected To</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: API KEY -->
+  <div id="tab-settings" class="section">
+    <div class="card">
+      <label class="small">Gemini API Key (saved locally on your S24 Ultra only):</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="margin:8px 0;" />
+      <button class="btn-primary" type="button" id="btnSaveKey">Save Key</button>
+      <div id="keyMsg" class="small" style="margin-top:6px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var masterItems = [];
+  var aiMemory = {};
+  var invoices = [];
+  var geminiKey = '';
+  var includeUnmatchedInExcel = true;
+
+  function loadData() {
+    try {
+      var m = localStorage.getItem('is_master');
+      var mem = localStorage.getItem('is_memory');
+      var inv = localStorage.getItem('is_invoices');
+      var k = localStorage.getItem('is_api_key');
+      var exp = localStorage.getItem('is_exp_unmatched');
+      if (m) masterItems = JSON.parse(m);
+      if (mem) aiMemory = JSON.parse(mem);
+      if (inv) invoices = JSON.parse(inv);
+      if (k) geminiKey = k;
+      if (exp !== null) includeUnmatchedInExcel = JSON.parse(exp);
+    } catch (e) {}
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem('is_master', JSON.stringify(masterItems));
+      localStorage.setItem('is_memory', JSON.stringify(aiMemory));
+      localStorage.setItem('is_invoices', JSON.stringify(invoices));
+      localStorage.setItem('is_api_key', geminiKey);
+      localStorage.setItem('is_exp_unmatched', JSON.stringify(includeUnmatchedInExcel));
+    } catch (e) {}
+    var badge = document.getElementById('invCountBadge');
+    if (badge) badge.textContent = invoices.length + ' Invoices';
+  }
+
+  function setStatus(msg) {
+    var el = document.getElementById('statusBar');
+    if (!el) return;
+    el.style.display = 'block';
+    el.textContent = msg;
+  }
+
+  function openTab(tabName) {
+    var secs = document.querySelectorAll('.section');
+    for (var i = 0; i < secs.length; i++) secs[i].classList.remove('active');
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var j = 0; j < btns.length; j++) {
+      var t = btns[j].getAttribute('data-tab');
+      if (t === tabName) btns[j].classList.add('active');
+      else btns[j].classList.remove('active');
+    }
+    var target = document.getElementById('tab-' + tabName);
+    if (target) target.classList.add('active');
+    renderAll();
+  }
+
+  function cleanText(s) {
+    return String(s || '').trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function calcQty(raw) {
+    if (raw === null || raw === undefined) return 0;
+    var s = String(raw).trim().toLowerCase();
+    var frac = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (frac) {
+      var d = parseFloat(frac[2]);
+      return d ? parseFloat(frac[1]) / d : 0;
+    }
+    var dz = s.match(/^(\d+(?:\.\d+)?)\s*(dz|d|doz|dozen)/);
+    if (dz) return parseFloat(dz[1]) * 12;
+    var num = s.match(/\d+(?:\.\d+)?/);
+    return num ? parseFloat(num[0]) : 0;
+  }
+
+  function calcMoney(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var n = parseFloat(String(v === null || v === undefined ? '' : v).replace(/[^0-9.-]/g, ''));
+    return isFinite(n) ? n : 0;
+  }
+
+  function matchItem(rawName) {
+    var key = cleanText(rawName);
+    if (aiMemory[key]) return { name: aiMemory[key], matched: true };
+    if (!masterItems.length) return { name: rawName, matched: true };
+    for (var i = 0; i < masterItems.length; i++) {
+      if (cleanText(masterItems[i]) === key) return { name: masterItems[i], matched: true };
+    }
+    for (var j = 0; j < masterItems.length; j++) {
+      var mk = cleanText(masterItems[j]);
+      if (mk && key && (mk.indexOf(key) !== -1 || key.indexOf(mk) !== -1)) {
+        return { name: masterItems[j], matched: true };
+      }
+    }
+    return { name: rawName, matched: false };
+  }
+
+  function readFileBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var out = String(reader.result || '');
+        var comma = out.indexOf(',');
+        resolve(comma !== -1 ? out.slice(comma + 1) : out);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function parseJsonSafe(txt) {
+    var s = String(txt || '').trim();
+    var m = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    var body = m ? m[1].trim() : s;
+    var a = body.indexOf('{');
+    var b = body.lastIndexOf('}');
+    if (a !== -1 && b !== -1 && b > a) return JSON.parse(body.slice(a, b + 1));
+    return JSON.parse(body);
+  }
+
+  function scanFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    if (!geminiKey) {
+      alert('Please enter your Gemini API Key in Tab 5 (API Key) first.');
+      openTab('settings');
+      return;
+    }
+    var fmt = document.getElementById('bookFormat');
+    var rowsCount = fmt ? fmt.value : '18';
+    var idx = 0;
+    var okCount = 0;
+
+    function nextFile() {
+      if (idx >= fileList.length) {
+        setStatus('Done! ' + okCount + ' invoice(s) processed. Check Tab 2 (Invoices).');
+        renderAll();
+        return;
+      }
+      var file = fileList[idx];
+      setStatus('Scanning ' + (idx + 1) + ' of ' + fileList.length + ': ' + file.name + '...');
+
+      readFileBase64(file).then(function (b64) {
+        var prompt =
+          'Read this handwritten cash invoice (' + rowsCount + '-row book format, often in K.D. and Fils). ' +
+          'Extract EVERY filled item row from S.No. 1 downward. Combine K.D. and Fils into a decimal number (e.g. 1 K.D. and 250 Fils = 1.250; blank K.D. and 500 Fils = 0.500). ' +
+          'Keep qtyRaw exact as written (like "1dz", "1/2", "3"). ' +
+          'Return ONLY valid JSON: {"invoiceNo":"","date":"","grandTotal":0,"grandTotalDoubt":false,"items":[{"name":"","qtyRaw":"","total":0,"doubt":false}]}';
+
+        var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(geminiKey);
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }
+              ]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 4096,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+      }).then(function (resp) {
+        return resp.json().then(function (json) {
+          if (!resp.ok || (json && json.error)) {
+            throw new Error((json && json.error && json.error.message) || ('HTTP ' + resp.status));
+          }
+          return json;
+        });
+      }).then(function (data) {
+        var rawText = '{}';
+        if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
+          rawText = data.candidates[0].content.parts[0].text || '{}';
+        }
+        var parsed = parseJsonSafe(rawText);
+        var rawList = Array.isArray(parsed.items) ? parsed.items : [];
+        var mapped = [];
+        for (var r = 0; r < rawList.length; r++) {
+          var item = rawList[r] || {};
+          var mInfo = matchItem(item.name);
+          var qVal = calcQty(item.qtyRaw);
+          mapped.push({
+            rawName: item.name || '',
+            name: mInfo.name || '',
+            qtyRaw: item.qtyRaw === undefined || item.qtyRaw === null ? '' : String(item.qtyRaw),
+            qty: qVal,
+            total: calcMoney(item.total),
+            doubt: Boolean(item.doubt) || !mInfo.matched,
+            matched: mInfo.matched
+          });
+        }
+        invoices.push({
+          id: 'INV-' + (invoices.length + 1),
+          fileName: file.name,
+          invoiceNo: parsed.invoiceNo || ('INV-' + (invoices.length + 1)),
+          date: parsed.date || new Date().toLocaleDateString(),
+          grandTotal: calcMoney(parsed.grandTotal),
+          grandTotalDoubt: Boolean(parsed.grandTotalDoubt),
+          items: mapped
+        });
+        okCount++;
+        saveData();
+        idx++;
+        nextFile();
+      }).catch(function (err) {
+        setStatus('Error on ' + file.name + ': ' + (err && err.message ? err.message : String(err)));
+      });
+    }
+
+    nextFile();
+  }
+
+  function renderInvoices() {
+    var wrap = document.getElementById('invoicesList');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    if (!invoices.length) {
+      wrap.innerHTML = '<div class="card small">No invoices scanned yet.</div>';
+      return;
+    }
+
+    for (var ii = 0; ii < invoices.length; ii++) {
+      (function (invIndex) {
+        var inv = invoices[invIndex];
+        var sumVal = 0;
+        for (var s = 0; s < (inv.items || []).length; s++) {
+          sumVal += calcMoney(inv.items[s].total);
+        }
+        var mismatch = Math.abs(sumVal - calcMoney(inv.grandTotal)) > 0.01;
+
+        var card = document.createElement('div');
+        card.className = 'card';
+
+        var top = document.createElement('div');
+        top.className = 'inv-header';
+        top.innerHTML = '<div><b>' + inv.invoiceNo + '</b> <span class="small">(' + inv.date + ')</span> ' +
+          (mismatch ? '<span class="badge badge-err">TOTAL MISMATCH</span>' : '<span class="badge badge-ok">TOTAL MATCHED</span>') + '</div>';
+
+        var delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger';
+        delBtn.type = 'button';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = function () {
+          invoices.splice(invIndex, 1);
+          saveData();
+          renderInvoices();
+        };
+        top.appendChild(delBtn);
+        card.appendChild(top);
+
+        var tbl = document.createElement('table');
+        tbl.innerHTML = '<thead><tr><th>Name with Size</th><th>Qty (1dz=12)</th><th>Total</th></tr></thead><tbody></tbody>';
+        var tbody = tbl.querySelector('tbody');
+
+        if (!inv.items || !inv.items.length) {
+          tbody.innerHTML = '<tr><td colspan="3" class="small">No line items extracted.</td></tr>';
+        } else {
+          for (var j = 0; j < inv.items.length; j++) {
+            (function (itemObj) {
+              var tr = document.createElement('tr');
+              if (itemObj.doubt) tr.className = 'highlight-doubt';
+
+              var td1 = document.createElement('td');
+              var in1 = document.createElement('input');
+              in1.value = itemObj.name || '';
+              in1.onchange = function () {
+                var oldK = cleanText(itemObj.rawName);
+                itemObj.name = in1.value.trim();
+                var resM = matchItem(itemObj.name);
+                itemObj.matched = resM.matched;
+                itemObj.doubt = !resM.matched;
+                if (oldK && oldK !== cleanText(itemObj.name)) aiMemory[oldK] = itemObj.name;
+                saveData();
+                renderInvoices();
+              };
+              td1.appendChild(in1);
+
+              var td2 = document.createElement('td');
+              var in2 = document.createElement('input');
+              in2.value = itemObj.qtyRaw || '';
+              in2.onchange = function () {
+                itemObj.qtyRaw = in2.value;
+                itemObj.qty = calcQty(in2.value);
+                saveData();
+                renderInvoices();
+              };
+              var sp2 = document.createElement('span');
+              sp2.className = 'small';
+              sp2.textContent = ' = ' + itemObj.qty + ' pcs';
+              td2.appendChild(in2);
+              td2.appendChild(sp2);
+
+              var td3 = document.createElement('td');
+              var in3 = document.createElement('input');
+              in3.type = 'number';
+              in3.step = '0.001';
+              in3.value = itemObj.total;
+              in3.onchange = function () {
+                itemObj.total = calcMoney(in3.value);
+                saveData();
+                renderInvoices();
+              };
+              td3.appendChild(in3);
+
+              tr.appendChild(td1);
+              tr.appendChild(td2);
+              tr.appendChild(td3);
+              tbody.appendChild(tr);
+            })(inv.items[j]);
+          }
+        }
+        card.appendChild(tbl);
+
+        var foot = document.createElement('div');
+        foot.className = (mismatch || inv.grandTotalDoubt) ? 'highlight-error' : '';
+        foot.style.cssText = 'margin-top:8px;padding:8px;border-radius:6px;display:flex;justify-content:space-between;font-size:13px;';
+        foot.innerHTML = '<span>Calculated Sum: <b>' + sumVal.toFixed(3) + '</b></span><span>Written Grand Total: <b>' + calcMoney(inv.grandTotal).toFixed(3) + '</b></span>';
+        card.appendChild(foot);
+
+        wrap.appendChild(card);
+      })(ii);
+    }
+  }
+
+  function renderMaster() {
+    var tbody = document.querySelector('#masterTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (!masterItems.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="small">No master items added yet.</td></tr>';
+      return;
+    }
+    for (var i = 0; i < masterItems.length; i++) {
+      (function (idx) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + (idx + 1) + '</td><td>' + masterItems[idx] + '</td><td></td>';
+        var btn = document.createElement('button');
+        btn.className = 'btn-danger';
+        btn.type = 'button';
+        btn.textContent = 'Delete';
+        btn.onclick = function () {
+          masterItems.splice(idx, 1);
+          saveData();
+          renderMaster();
+        };
+        tr.cells[2].appendChild(btn);
+        tbody.appendChild(tr);
+      })(i);
+    }
+  }
+
+  function renderMemory() {
+    var tbody = document.querySelector('#memoryTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    var keys = Object.keys(aiMemory);
+    if (!keys.length) {
+      tbody.innerHTML = '<tr><td colspan="3" class="small">No learned corrections yet.</td></tr>';
+      return;
+    }
+    for (var i = 0; i < keys.length; i++) {
+      (function (k) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + k + '</td><td>' + aiMemory[k] + '</td><td></td>';
+        var btn = document.createElement('button');
+        btn.className = 'btn-danger';
+        btn.type = 'button';
+        btn.textContent = 'Forget';
+        btn.onclick = function () {
+          delete aiMemory[k];
+          saveData();
+          renderMemory();
+        };
+        tr.cells[2].appendChild(btn);
+        tbody.appendChild(tr);
+      })(keys[i]);
+    }
+  }
+
+  function renderAll() {
+    var badge = document.getElementById('invCountBadge');
+    if (badge) badge.textContent = invoices.length + ' Invoices';
+    renderInvoices();
+    renderMaster();
+    renderMemory();
+  }
+
+  function exportExcel() {
+    if (typeof XLSX === 'undefined') {
+      alert('Excel library failed to load.');
+      return;
+    }
+    if (!invoices.length) {
+      alert('No invoices to export!');
+      return;
+    }
+    var rows = [['Invoice No', 'Date', 'Item Name (with Size)', 'Qty (Pieces)', 'Total', 'Status']];
+    for (var i = 0; i < invoices.length; i++) {
+      var inv = invoices[i];
+      var sumVal = 0;
+      for (var s = 0; s < (inv.items || []).length; s++) sumVal += calcMoney(inv.items[s].total);
+
+      for (var j = 0; j < (inv.items || []).length; j++) {
+        var it = inv.items[j];
+        if (masterItems.length > 0 && !it.matched && !includeUnmatchedInExcel) continue;
+        var st = !it.matched ? 'UNMATCHED' : (it.doubt ? 'CHECK DOUBT' : 'OK');
+        rows.push([inv.invoiceNo, inv.date, it.name, it.qty, it.total, st]);
+      }
+      rows.push([inv.invoiceNo, inv.date, '--- GRAND TOTAL ---', '', calcMoney(inv.grandTotal), Math.abs(sumVal - calcMoney(inv.grandTotal)) > 0.01 ? 'MISMATCH' : 'MATCHED']);
+      rows.push(['', '', '', '', '', '']);
+    }
+    var ws = XLSX.utils.aoa_to_sheet(rows);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Invoices');
+    XLSX.writeFile(wb, 'Daily_Invoices_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  }
+
+  loadData();
+
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  for (var b = 0; b < tabBtns.length; b++) {
+    tabBtns[b].onclick = function () {
+      openTab(this.getAttribute('data-tab'));
+    };
+  }
+
+  var apiBox = document.getElementById('apiKeyInput');
+  if (apiBox) apiBox.value = geminiKey;
+
+  var expBox = document.getElementById('exportUnmatched');
+  if (expBox) {
+    expBox.checked = includeUnmatchedInExcel;
+    expBox.onchange = function () {
+      includeUnmatchedInExcel = expBox.checked;
+      saveData();
+    };
+  }
+
+  var btnCam = document.getElementById('btnCamera');
+  var camInp = document.getElementById('cameraInput');
+  if (btnCam && camInp) {
+    btnCam.onclick = function () { camInp.value = ''; camInp.click(); };
+    camInp.onchange = function () { scanFiles(camInp.files); };
+  }
+
+  var btnGal = document.getElementById('btnGallery');
+  var galInp = document.getElementById('galleryInput');
+  if (btnGal && galInp) {
+    btnGal.onclick = function () { galInp.value = ''; galInp.click(); };
+    galInp.onchange = function () { scanFiles(galInp.files); };
+  }
+
+  var btnSave = document.getElementById('btnSaveKey');
+  if (btnSave) {
+    btnSave.onclick = function () {
+      geminiKey = apiBox ? apiBox.value.trim() : '';
+      saveData();
+      var km = document.getElementById('keyMsg');
+      if (km) km.textContent = geminiKey ? 'API Key saved!' : 'Key cleared.';
+    };
+  }
+
+  var btnAdd = document.getElementById('btnAddMaster');
+  if (btnAdd) {
+    btnAdd.onclick = function () {
+      var ni = document.getElementById('newMasterItem');
+      var val = ni ? ni.value.trim() : '';
+      if (!val) return;
+      var exists = false;
+      for (var i = 0; i < masterItems.length; i++) {
+        if (cleanText(masterItems[i]) === cleanText(val)) exists = true;
+      }
+      if (!exists) masterItems.push(val);
+      ni.value = '';
+      saveData();
+      renderMaster();
+    };
+  }
+
+  var btnBulk = document.getElementById('btnBulkMaster');
+  if (btnBulk) {
+    btnBulk.onclick = function () {
+      var ta = document.getElementById('bulkMaster');
+      if (!ta) return;
+      var lines = ta.value.split('
+');
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        var exists = false;
+        for (var j = 0; j < masterItems.length; j++) {
+          if (cleanText(masterItems[j]) === cleanText(line)) exists = true;
+        }
+        if (!exists) masterItems.push(line);
+      }
+      ta.value = '';
+      saveData();
+      renderMaster();
+    };
+  }
+
+  var bExp1 = document.getElementById('btnExportTop');
+  if (bExp1) bExp1.onclick = exportExcel;
+
+  var bExp2 = document.getElementById('btnExportTab2');
+  if (bExp2) bExp2.onclick = exportExcel;
+
+  var bClr = document.getElementById('btnClearAll');
+  if (bClr) {
+    bClr.onclick = function () {
+      if (confirm('Delete all scanned invoices?')) {
+        invoices = [];
+        saveData();
+        renderInvoices();
+      }
+    };
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
