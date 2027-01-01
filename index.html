@@ -37,7 +37,6 @@
     .highlight-error { background: rgba(239, 68, 68, 0.28) !important; border: 1px solid var(--danger) !important; }
     .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
     .badge-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
     .badge-err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .small { font-size: 12px; color: var(--muted); }
     #statusBar { padding: 10px; border-radius: 8px; background: #0f172a; margin-top: 10px; font-size: 13px; display: none; white-space: pre-wrap; }
@@ -55,11 +54,11 @@
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan</button>
-    <button class="tab-btn" onclick="switchTab('invoices', this)">2. Invoices</button>
-    <button class="tab-btn" onclick="switchTab('master', this)">3. Master Items</button>
-    <button class="tab-btn" onclick="switchTab('memory', this)">4. AI Memory</button>
-    <button class="tab-btn" onclick="switchTab('settings', this)">5. API Key</button>
+    <button class="tab-btn active" data-tab="scan">1. Scan</button>
+    <button class="tab-btn" data-tab="invoices">2. Invoices</button>
+    <button class="tab-btn" data-tab="master">3. Master Items</button>
+    <button class="tab-btn" data-tab="memory">4. AI Memory</button>
+    <button class="tab-btn" data-tab="settings">5. API Key</button>
   </div>
 
   <!-- TAB 1: SCAN -->
@@ -71,16 +70,16 @@
           <option value="25">Book Format: 25 Items</option>
         </select>
         <label class="chk-label">
-          <input type="checkbox" id="exportUnmatched" checked onchange="saveExportPref()" />
-          Include unmatched items in Excel (mark UNMATCHED)
+          <input type="checkbox" id="exportUnmatched" checked />
+          Include unmatched items in Excel
         </label>
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFiles(this.files)" />
-        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)" />
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" />
+        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" />
       </div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="document.getElementById('cameraInput').click()">📷 Take Photo</button>
-        <button class="btn-primary" onclick="document.getElementById('galleryInput').click()">🖼️ Upload 1–100 Photos</button>
-        <button class="btn-success" onclick="exportAllToExcel()">📥 Export Excel (.xlsx)</button>
+        <button class="btn-primary" id="btnCamera">📷 Take Photo</button>
+        <button class="btn-primary" id="btnGallery">🖼️ Upload 1–100 Photos</button>
+        <button class="btn-success" id="btnExportTop">📥 Export Excel (.xlsx)</button>
       </div>
       <div id="statusBar"></div>
     </div>
@@ -88,7 +87,7 @@
       <b>Auto Rules Active:</b>
       <br>• <b>Dozen & Fractions:</b> "1dz" / "1d" = 12 pcs, "1/2" = 0.5.
       <br>• <b>K.D. + Fils:</b> Combines K.D. and Fils (e.g., 1 + 250 = 1.250; dash + 500 = 0.500).
-      <br>• <b>Master Matching:</b> Checks exact & partial match against Master Items; unmatched rows stay visible and can be exported or filtered.
+      <br>• <b>Master Matching:</b> Checks exact & partial match against Master Items.
       <br>• <b>Self-Learning:</b> Editing a name in Tab 2 saves it to AI Memory forever.
     </div>
   </div>
@@ -96,8 +95,8 @@
   <!-- TAB 2: INVOICES -->
   <div id="tab-invoices" class="section">
     <div class="btn-row" style="margin-bottom:10px;">
-      <button class="btn-success" onclick="exportAllToExcel()">📥 Download Single Excel (.xlsx)</button>
-      <button class="btn-danger" onclick="clearAllInvoices()">Clear All Invoices</button>
+      <button class="btn-success" id="btnExportTab2">📥 Download Single Excel (.xlsx)</button>
+      <button class="btn-danger" id="btnClearAll">Clear All Invoices</button>
     </div>
     <div id="invoicesList"></div>
   </div>
@@ -107,11 +106,11 @@
     <div class="card">
       <div class="btn-row">
         <input type="text" id="newMasterItem" placeholder="Add Master Item Name with Size (e.g. Dove Soap 100g)" style="flex:1;" />
-        <button class="btn-primary" onclick="addMasterItem()">+ Add</button>
+        <button class="btn-primary" id="btnAddMaster">+ Add</button>
       </div>
       <div class="small" style="margin-top:8px;">Or bulk paste (one item per line):</div>
       <textarea id="bulkMaster" rows="3" style="width:100%;margin-top:4px;padding:8px;"></textarea>
-      <button class="btn-primary" style="margin-top:6px;" onclick="bulkAddMaster()">Bulk Import</button>
+      <button class="btn-primary" style="margin-top:6px;" id="btnBulkMaster">Bulk Import</button>
     </div>
     <div class="card">
       <table id="masterTable">
@@ -139,48 +138,81 @@
     <div class="card">
       <label class="small">Gemini API Key (saved locally on your S24 Ultra only):</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="margin:8px 0;" />
-      <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+      <button class="btn-primary" id="btnSaveKey">Save Key</button>
       <div id="keyMsg" class="small" style="margin-top:6px;"></div>
     </div>
   </div>
 </div>
 
 <script>
-  let masterItems = JSON.parse(localStorage.getItem('is_master') || '[]');
-  let aiMemory = JSON.parse(localStorage.getItem('is_memory') || '{}');
-  let invoices = JSON.parse(localStorage.getItem('is_invoices') || '[]');
-  let geminiKey = localStorage.getItem('is_api_key') || '';
-  let includeUnmatchedInExcel = JSON.parse(localStorage.getItem('is_exp_unmatched') ?? 'true');
-
-  document.getElementById('apiKeyInput').value = geminiKey;
-  document.getElementById('exportUnmatched').checked = includeUnmatchedInExcel;
-  renderAll();
-
-  function saveExportPref() {
-    includeUnmatchedInExcel = document.getElementById('exportUnmatched').checked;
-    localStorage.setItem('is_exp_unmatched', JSON.stringify(includeUnmatchedInExcel));
+(function () {
+  function safeParse(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
   }
+
+  let masterItems = safeParse('is_master', []);
+  let aiMemory = safeParse('is_memory', {});
+  let invoices = safeParse('is_invoices', []);
+  let geminiKey = localStorage.getItem('is_api_key') || '';
+  let includeUnmatchedInExcel = safeParse('is_exp_unmatched', true);
+
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const exportUnmatchedEl = document.getElementById('exportUnmatched');
+  if (apiKeyInput) apiKeyInput.value = geminiKey;
+  if (exportUnmatchedEl) exportUnmatchedEl.checked = Boolean(includeUnmatchedInExcel);
 
   function saveState() {
-    localStorage.setItem('is_master', JSON.stringify(masterItems));
-    localStorage.setItem('is_memory', JSON.stringify(aiMemory));
-    localStorage.setItem('is_invoices', JSON.stringify(invoices));
-    document.getElementById('invCountBadge').textContent = invoices.length + ' Invoices';
+    try {
+      localStorage.setItem('is_master', JSON.stringify(masterItems));
+      localStorage.setItem('is_memory', JSON.stringify(aiMemory));
+      localStorage.setItem('is_invoices', JSON.stringify(invoices));
+    } catch (e) {}
+    const badge = document.getElementById('invCountBadge');
+    if (badge) badge.textContent = invoices.length + ' Invoices';
   }
 
-  function switchTab(id, btn) {
+  function switchTab(id) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    btn.classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    const sec = document.getElementById('tab-' + id);
+    if (sec) sec.classList.add('active');
     renderAll();
   }
 
-  function saveApiKey() {
-    geminiKey = document.getElementById('apiKeyInput').value.trim();
-    localStorage.setItem('is_api_key', geminiKey);
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnCamera').addEventListener('click', () => {
+    const el = document.getElementById('cameraInput');
+    el.value = '';
+    el.click();
+  });
+
+  document.getElementById('btnGallery').addEventListener('click', () => {
+    const el = document.getElementById('galleryInput');
+    el.value = '';
+    el.click();
+  });
+
+  document.getElementById('cameraInput').addEventListener('change', e => handleFiles(e.target.files));
+  document.getElementById('galleryInput').addEventListener('change', e => handleFiles(e.target.files));
+
+  exportUnmatchedEl.addEventListener('change', () => {
+    includeUnmatchedInExcel = exportUnmatchedEl.checked;
+    try { localStorage.setItem('is_exp_unmatched', JSON.stringify(includeUnmatchedInExcel)); } catch (e) {}
+  });
+
+  document.getElementById('btnSaveKey').addEventListener('click', () => {
+    geminiKey = apiKeyInput.value.trim();
+    try { localStorage.setItem('is_api_key', geminiKey); } catch (e) {}
     document.getElementById('keyMsg').textContent = geminiKey ? '✅ API Key saved!' : 'Key cleared.';
-  }
+  });
 
   function parseQty(raw) {
     if (raw === null || raw === undefined) return { val: 0, text: '' };
@@ -209,36 +241,30 @@
 
   function applyLearningAndMaster(rawName) {
     const key = normalizeText(rawName);
-    if (aiMemory[key]) {
-      return { name: aiMemory[key], matched: true, learned: true };
-    }
-    if (!masterItems.length) {
-      return { name: rawName, matched: true, learned: false };
-    }
+    if (aiMemory[key]) return { name: aiMemory[key], matched: true, learned: true };
+    if (!masterItems.length) return { name: rawName, matched: true, learned: false };
     const exact = masterItems.find(m => normalizeText(m) === key);
     if (exact) return { name: exact, matched: true, learned: false };
-
     const partial = masterItems.find(m => {
       const nm = normalizeText(m);
       return nm && key && (nm.includes(key) || key.includes(nm));
     });
     if (partial) return { name: partial, matched: true, learned: false };
-
     return { name: rawName, matched: false, learned: false };
   }
 
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const r = new FileReader();
-      r.onload = () => resolve(r.result.split(',')[1]);
+      r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
       r.onerror = reject;
       r.readAsDataURL(file);
     });
   }
 
   function extractJsonBlock(rawText) {
-    const fenced = rawText.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    const candidate = fenced ? fenced[1].trim() : rawText.trim();
+    const fenced = String(rawText || '').match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = fenced ? fenced[1].trim() : String(rawText || '').trim();
     const firstBrace = candidate.indexOf('{');
     const lastBrace = candidate.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
@@ -251,11 +277,13 @@
     if (!fileList || !fileList.length) return;
     if (!geminiKey) {
       alert('Please enter your Gemini API Key in Tab 5 (API Key) first.');
+      switchTab('settings');
       return;
     }
     const status = document.getElementById('statusBar');
     status.style.display = 'block';
     const maxRows = document.getElementById('bookFormat').value;
+    let processedCount = 0;
 
     for (let i = 0; i < fileList.length; i++) {
       const file = fileList[i];
@@ -322,105 +350,103 @@ Set doubt=true if any word, number, or fils value is unclear. Never invent rows 
           grandTotalDoubt: Boolean(parsed.grandTotalDoubt),
           items
         });
+        processedCount++;
         saveState();
       } catch (err) {
         status.textContent = `❌ Error on ${file.name}: ${err.message}`;
+        return;
       }
     }
-    status.textContent = `✅ Done! ${fileList.length} invoice(s) processed. Check Tab 2 (Invoices).`;
+    status.textContent = `✅ Done! ${processedCount} invoice(s) processed. Check Tab 2 (Invoices).`;
     renderAll();
   }
 
-  function updateItem(invIdx, itemIdx, field, value) {
-    const item = invoices[invIdx].items[itemIdx];
-    if (field === 'name') {
-      const oldKey = normalizeText(item.rawName);
-      item.name = value.trim();
-      const learned = applyLearningAndMaster(item.name);
-      item.matched = learned.matched;
-      item.doubt = !learned.matched;
-      if (oldKey && oldKey !== normalizeText(item.name)) {
-        aiMemory[oldKey] = item.name;
-      }
-    } else if (field === 'qtyRaw') {
-      item.qtyRaw = value;
-      item.qty = parseQty(value).val;
-    } else if (field === 'total') {
-      item.total = parseMoney(value);
-    }
+  function addMasterItem() {
+    const input = document.getElementById('newMasterItem');
+    const v = input.value.trim();
+    if (!v) return;
+    if (!masterItems.some(m => normalizeText(m) === normalizeText(v))) masterItems.push(v);
+    input.value = '';
     saveState();
-    renderInvoices();
+    renderMaster();
   }
 
-  function deleteInvoice(idx) {
-    invoices.splice(idx, 1);
+  function bulkAddMaster() {
+    const area = document.getElementById('bulkMaster');
+    const lines = area.value.split('\n').map(l => l.trim()).filter(Boolean);
+    lines.forEach(v => { if (!masterItems.some(m => normalizeText(m) === normalizeText(v))) masterItems.push(v); });
+    area.value = '';
     saveState();
-    renderInvoices();
+    renderMaster();
   }
 
-  function clearAllInvoices() {
+  document.getElementById('btnAddMaster').addEventListener('click', addMasterItem);
+  document.getElementById('btnBulkMaster').addEventListener('click', bulkAddMaster);
+  document.getElementById('btnExportTop').addEventListener('click', exportAllToExcel);
+  document.getElementById('btnExportTab2').addEventListener('click', exportAllToExcel);
+  document.getElementById('btnClearAll').addEventListener('click', () => {
     if (confirm('Delete all scanned invoices?')) {
       invoices = [];
       saveState();
       renderInvoices();
     }
-  }
-
-  function addMasterItem() {
-    const v = document.getElementById('newMasterItem').value.trim();
-    if (!v) return;
-    if (!masterItems.some(m => normalizeText(m) === normalizeText(v))) masterItems.push(v);
-    document.getElementById('newMasterItem').value = '';
-    saveState(); renderMaster();
-  }
-
-  function bulkAddMaster() {
-    const lines = document.getElementById('bulkMaster').value.split('\n').map(l => l.trim()).filter(Boolean);
-    lines.forEach(v => { if (!masterItems.some(m => normalizeText(m) === normalizeText(v))) masterItems.push(v); });
-    document.getElementById('bulkMaster').value = '';
-    saveState(); renderMaster();
-  }
-
-  function deleteMaster(idx) { masterItems.splice(idx, 1); saveState(); renderMaster(); }
-  function deleteMemory(key) { delete aiMemory[key]; saveState(); renderMemory(); }
+  });
 
   function renderInvoices() {
     const wrap = document.getElementById('invoicesList');
-    if (!invoices.length) { wrap.innerHTML = '<div class="card small">No invoices scanned yet.</div>'; return; }
-    wrap.innerHTML = invoices.map((inv, ii) => {
+    if (!invoices.length) {
+      wrap.innerHTML = '<div class="card small">No invoices scanned yet.</div>';
+      return;
+    }
+    wrap.innerHTML = '';
+    invoices.forEach((inv, ii) => {
       const calcTotal = inv.items.reduce((s, it) => s + parseMoney(it.total), 0);
       const mismatch = Math.abs(calcTotal - inv.grandTotal) > 0.01;
-      const rows = inv.items.map((it, idx) => `
-        <tr class="${it.doubt ? 'highlight-doubt' : ''}">
-          <td><input value="${(it.name || '').replace(/"/g,'&quot;')}" onchange="updateItem(${ii},${idx},'name',this.value)" /></td>
-          <td><input value="${String(it.qtyRaw || '').replace(/"/g,'&quot;')}" onchange="updateItem(${ii},${idx},'qtyRaw',this.value)" /><span class="small"> = ${it.qty} pcs</span></td>
-          <td><input type="number" step="0.001" value="${it.total}" onchange="updateItem(${ii},${idx},'total',this.value)" /></td>
-        </tr>`).join('');
-      return `
-        <div class="card">
-          <div class="inv-header">
-            <div><b>${inv.invoiceNo}</b> <span class="small">(${inv.date})</span> ${mismatch ? '<span class="badge badge-err">TOTAL MISMATCH</span>' : '<span class="badge badge-ok">TOTAL MATCHED</span>'}</div>
-            <button class="btn-danger" onclick="deleteInvoice(${ii})">Delete</button>
-          </div>
-          <table>
-            <thead><tr><th>Name with Size</th><th>Qty (1dz=12)</th><th>Total</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="3" class="small">No line items extracted.</td></tr>'}</tbody>
-          </table>
-          <div class="${mismatch || inv.grandTotalDoubt ? 'highlight-error' : ''}" style="margin-top:8px;padding:8px;border-radius:6px;display:flex;justify-content:space-between;font-size:13px;">
-            <span>Calculated Sum: <b>${calcTotal.toFixed(3)}</b></span>
-            <span>Written Grand Total: <b>${inv.grandTotal.toFixed(3)}</b></span>
-          </div>
-        </div>`;
-    }).join('');
-  }
+      const card = document.createElement('div');
+      card.className = 'card';
 
-  function renderMaster() {
-    document.querySelector('#masterTable tbody').innerHTML = masterItems.map((m, i) => `
-      <tr><td>${i+1}</td><td>${m}</td><td><button class="btn-danger" onclick="deleteMaster(${i})">Delete</button></td></tr>
-    `).join('') || '<tr><td colspan="3" class="small">No master items added yet (all items pass through until added).</td></tr>';
-  }
+      const header = document.createElement('div');
+      header.className = 'inv-header';
+      header.innerHTML = `<div><b>${inv.invoiceNo}</b> <span class="small">(${inv.date})</span> ${mismatch ? '<span class="badge badge-err">TOTAL MISMATCH</span>' : '<span class="badge badge-ok">TOTAL MATCHED</span>'}</div>`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        invoices.splice(ii, 1);
+        saveState();
+        renderInvoices();
+      });
+      header.appendChild(delBtn);
+      card.appendChild(header);
 
-  function renderMemory() {
-    const keys = Object.keys(aiMemory);
-    document.querySelector('#memoryTable tbody').innerHTML = keys.map(k => `
-      <tr><td>${k}</td><td>${aiMemory[k]}</td><td><button class="btn-danger" onclick="deleteMemory('${k.repl
+      const tbl = document.createElement('table');
+      tbl.innerHTML = '<thead><tr><th>Name with Size</th><th>Qty (1dz=12)</th><th>Total</th></tr></thead><tbody></tbody>';
+      const tbody = tbl.querySelector('tbody');
+
+      if (!inv.items.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="small">No line items extracted.</td></tr>';
+      } else {
+        inv.items.forEach((it, idx) => {
+          const tr = document.createElement('tr');
+          if (it.doubt) tr.className = 'highlight-doubt';
+
+          const tdName = document.createElement('td');
+          const inpName = document.createElement('input');
+          inpName.value = it.name || '';
+          inpName.addEventListener('change', () => {
+            const oldKey = normalizeText(it.rawName);
+            it.name = inpName.value.trim();
+            const learned = applyLearningAndMaster(it.name);
+            it.matched = learned.matched;
+            it.doubt = !learned.matched;
+            if (oldKey && oldKey !== normalizeText(it.name)) aiMemory[oldKey] = it.name;
+            saveState();
+            renderInvoices();
+          });
+          tdName.appendChild(inpName);
+
+          const tdQty = document.createElement('td');
+          const inpQty = document.createElement('input');
+          inpQty.value = it.qtyRaw ?? '';
+          inpQty.addEventListener('change', () => {
+        
