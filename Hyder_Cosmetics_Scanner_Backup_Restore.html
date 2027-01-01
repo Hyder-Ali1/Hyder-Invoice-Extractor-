@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Hyder Cosmetics Invoice Scanner</title>
+<style>
+:root{--bg:#0b1120;--panel:#141e30;--panel2:#1b2940;--text:#edf3ff;--muted:#91a1ba;--primary:#7c6cff;--secondary:#27c7a5;--danger:#ff647c;--warning:#ffbd59;--border:#2b3b55;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button{border:0;cursor:pointer;border-radius:10px;padding:11px 15px;font-weight:700;transition:transform .15s,opacity .15s}button:active{transform:scale(.96)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--primary);color:white}.success{background:var(--secondary);color:#06251d}.danger{background:var(--danger);color:white}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}.warning{background:var(--warning);color:#342000}.small{padding:7px 10px;font-size:12px}input,select,textarea{width:100%;padding:11px;color:var(--text);background:#0e1728;border:1px solid var(--border);border-radius:9px;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:var(--primary)}textarea{resize:vertical}label{color:var(--muted);font-size:12px}.header{background:#111b2c;border-bottom:1px solid var(--border);padding:16px;position:sticky;top:0;z-index:5}.header-inner{max-width:1250px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.logo{display:flex;align-items:center;gap:10px}.logo-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#8270ff,#28cba7);display:grid;place-items:center;font-size:21px}.logo h2{margin:0;font-size:17px}.logo small{color:var(--muted)}.container{max-width:1250px;margin:auto;padding:16px}.nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px;padding-bottom:5px}.nav button{white-space:nowrap;background:var(--panel);color:var(--muted)}.nav button.active{background:var(--primary);color:white}.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:15px}.panel h3{margin:0 0 15px;font-size:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:9px}.stat{padding:13px;background:var(--panel2);border-radius:11px;border:1px solid var(--border)}.stat strong{display:block;font-size:22px;margin-bottom:5px}.stat span{font-size:11px;color:var(--muted)}.statusbox{padding:13px;background:#0e1728;border:1px solid var(--border);border-radius:10px;color:var(--muted);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.progress{height:7px;background:#26344b;border-radius:20px;overflow:hidden;margin-top:10px}.progress div{height:100%;width:0%;background:var(--secondary);transition:width .2s}.checkbox{display:flex;align-items:center;gap:9px;padding:8px 0}.checkbox input{width:18px;height:18px}.hidden{display:none!important}.table-wrap{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;min-width:750px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}th{font-size:11px;color:var(--muted);background:#111b2c}td input{min-width:75px;padding:8px;font-size:12px}td .name-input{min-width:180px}tr.doubtful{background:#3b2922}tr.unmatched{background:#33252c}.tag{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:bold}.tag.ok{background:#164a3e;color:#71e5c3}.tag.bad{background:#582b37;color:#ff9aab}.tag.warn{background:#594522;color:#ffd17c}.invoice-card{border:1px solid var(--border);background:#111b2c;border-radius:12px;margin-bottom:13px;overflow:hidden}.invoice-head{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.invoice-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.invoice-meta label{display:block;margin-bottom:5px}.invoice-total{padding:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted{color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}.item-list{display:flex;flex-direction:column;gap:7px}.item-row{background:#111b2c;border:1px solid var(--border);border-radius:9px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}.item-row strong{overflow-wrap:anywhere}.memory-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}hr{border:0;border-top:1px solid var(--border);margin:15px 0}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}.file-help{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}#previewList{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#previewList img{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}.suggest-wrap{position:relative;min-width:180px}.master-suggestions{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:30;max-height:230px;overflow:auto;background:#101a2b;border:1px solid var(--primary);border-radius:9px;box-shadow:0 10px 25px #0008}.master-suggestion{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-radius:0;padding:10px 12px;font-weight:500;border-bottom:1px solid var(--border)}.master-suggestion:last-child{border-bottom:0}.master-suggestion:active,.master-suggestion:hover{background:#263653}.master-suggestion small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.suggest-empty{padding:10px;color:var(--muted);font-size:12px}.master-match-cell{min-width:245px}.master-match-cell select{min-width:190px;font-size:12px;padding:9px}.master-match-actions{display:flex;gap:6px;margin-top:6px;align-items:center}.master-match-actions button{padding:6px 9px;font-size:11px}.match-note{font-size:10px;color:var(--muted);margin-top:5px}.copy-ok{color:#71e5c3}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.container{padding:10px}.panel{padding:12px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:9px}.stat strong{font-size:18px}.header{padding:12px}.logo h2{font-size:14px}.memory-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner"><div class="logo"><div class="logo-icon">✦</div><div><h2>HYDER SCANNER</h2><small>Cosmetics Invoice Management</small></div></div><span class="tag ok">KWD · 3 DECIMALS</span></div></header>
+<main class="container">
+<nav class="nav"><button class="active" data-tab="scan">📷 Scan</button><button data-tab="invoices">🧾 Invoices</button><button data-tab="master">📦 Master</button><button data-tab="memory">🧠 AI Memory</button><button data-tab="settings">⚙️ API Key</button><button data-tab="backup">💾 Backup</button></nav>
+<section id="tab-scan">
+<div class="grid3" style="margin-bottom:15px"><div class="stat"><strong id="statInvoices">0</strong><span>INVOICES</span></div><div class="stat"><strong id="statLines">0</strong><span>ITEM LINES</span></div><div class="stat"><strong id="statMaster">0</strong><span>MASTER ITEMS</span></div></div>
+<div class="grid3" style="margin-bottom:15px"><div class="stat"><strong id="statMemory">0</strong><span>AI MEMORY</span></div><div class="stat"><strong id="statMatched">0</strong><span>MATCHED</span></div><div class="stat"><strong id="statUnmatched">0</strong><span>UNMATCHED</span></div></div>
+<div class="panel"><h3>📖 Book Settings</h3><div class="grid"><div class="field"><label>Book Format</label><select id="bookFormat"><option value="18">18 Rows</option><option value="25">25 Rows</option></select></div><div class="field"><label>Currency</label><input value="Kuwaiti Dinar (K.D.)" disabled></div></div><div class="checkbox"><input type="checkbox" id="includeUnmatched" checked><label for="includeUnmatched">Include unmatched items in Excel</label></div><div class="checkbox"><input type="checkbox" id="autoCompress" checked><label for="autoCompress">Automatically resize images (1600px / JPEG 82%)</label></div></div>
+<div class="panel"><h3>📷 Invoice Scanner</h3><p class="muted">Choose a camera photo or one or more existing invoice images. Images are processed one at a time.</p><div class="actions"><button class="primary" id="cameraBtn" type="button">📸 Camera Photo</button><button class="secondary" id="singleBtn" type="button">🖼️ Upload Single Photo</button><button class="secondary" id="batchBtn" type="button">📂 Upload Batch Photos</button></div>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none"><input type="file" id="singleInput" accept="image/*" style="display:none"><input type="file" id="batchInput" accept="image/*" multiple style="display:none"><div id="previewList"></div><p class="file-help">If the camera button does not open inside ChatGPT, download this file and open it with Samsung Internet or Chrome. The ChatGPT in-app preview may block camera and file-picker access.</p><hr><div class="statusbox" id="scanStatus" role="status" aria-live="polite">Ready to scan. Configure your Gemini API key in the API Key tab.</div><div class="progress"><div id="progressBar"></div></div><div class="actions" style="margin-top:15px"><button class="success" id="exportBtn" type="button">📊 Export Excel (.xlsx)</button></div></div>
+<div class="panel"><h3>💡 Quantity & Currency Rules</h3><p class="muted">1dz = 12 pieces · 1.5dz = 18 pieces · 1/2 = 6 pieces · 1/4 = 3 pieces</p><p class="muted">K.D. 1 + 250 Fils = 1.250 K.D.<br>Blank K.D. + 500 Fils = 0.500 K.D.</p></div>
+</section>
+<section id="tab-invoices" class="hidden"><div class="panel"><h3>🧾 Scanned Invoices</h3><div class="actions"><button class="secondary small" id="refreshInvoices">Refresh</button><button class="danger small" id="clearInvoices">Clear All Invoices</button></div><div id="invoiceList" style="margin-top:15px"></div></div></section>
+<section id="tab-master" class="hidden"><div class="panel"><h3>📦 Cosmetics Master Items</h3><p class="muted">Manage 1000+ cosmetics product names. One item per line for bulk import.</p><div class="field"><label>Add Single Item</label><div class="actions"><input id="singleMaster" placeholder="Example: Maybelline Fit Me 30ml"><button class="primary" id="addMaster">Add</button></div></div><hr><div class="field"><label>Bulk Paste Items (one per line)</label><textarea id="bulkMaster" rows="6" placeholder="Maybelline Fit Me 30ml&#10;Lakme Kajal 1pc&#10;Loreal Shampoo 180ml"></textarea><button class="success" id="bulkAdd">Import Bulk Items</button></div><hr><div class="field"><label>Import TXT / CSV</label><input type="file" id="masterFile" accept=".txt,.csv,text/plain,text/csv"></div><hr><div class="field"><label>Search Master Items</label><input id="masterSearch" placeholder="Search cosmetics..." autocomplete="off"></div><p class="muted" id="masterCount"></p><div id="masterList" class="item-list"></div><hr><button class="danger" id="clearMaster">Clear Entire Master List</button></div></section>
+<section id="tab-memory" class="hidden"><div class="panel"><h3>🧠 AI Correction Memory</h3><p class="muted">When you correct an extracted item name, the corrected name is remembered and applied to future scans of the same raw name.</p><input id="memorySearch" placeholder="Search memory entries..."><p class="muted" id="memoryCount"></p><div id="memoryList" class="item-list"></div></div></section>
+<section id="tab-settings" class="hidden"><div class="panel"><h3>🔑 Gemini API Configuration</h3><p class="muted">Model: Gemini 3.5 Flash-Lite</p><div class="field"><label>Gemini API Key</label><input type="password" id="apiKey" placeholder="Enter Gemini API Key" autocomplete="off"></div><div class="checkbox"><input type="checkbox" id="showKey"><label for="showKey">Show API Key</label></div><div class="actions"><button class="success" id="saveKey">Save API Key</button><button class="danger" id="clearKey">Clear API Key</button></div><hr><div class="statusbox" id="keyStatus">API key not loaded.</div><hr><p class="muted">The key is stored in this browser's LocalStorage. Do not share the key or this browser profile. Gemini API usage may be subject to Google's pricing and quotas.</p></div></section>
+<section id="tab-backup" class="hidden"><div class="panel"><h3>💾 Backup & Restore</h3><p class="muted">Save your invoices, Master List, AI correction memory and app settings into one JSON backup file. Keep a copy in Google Drive or another safe location.</p><div class="actions"><button class="success" id="backupBtn" type="button">⬇️ Download Full Backup</button><button class="secondary" id="restoreChooseBtn" type="button">⬆️ Restore from Backup</button></div><input type="file" id="restoreFile" accept=".json,application/json" style="display:none"><hr><div class="statusbox" id="backupStatus" role="status" aria-live="polite">No backup created in this session.</div><hr><p class="muted"><b>Security:</b> Gemini API Key is NOT included in the backup. After restoring on another browser/device, enter your API Key again. Restore replaces the current invoices, Master List, AI Memory and settings, so create a backup first.</p></div></section>
+<footer>HYDER COSMETICS SCANNER · KWD ACCOUNTING EDITION</footer>
+</main>
+<script>
+'use strict';
+const STORAGE={invoices:'hyder_invoices_v1',master:'hyder_master_v1',memory:'hyder_memory_v1',key:'hyder_gemini_key_v1',settings:'hyder_settings_v1'};
+const state={invoices:[],master:[],memory:{},apiKey:'',settings:{bookFormat:'18',includeUnmatched:true,autoCompress:true},busy:false};
+const $=id=>document.getElementById(id);
+function safeRead(key,fallback){try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value)}catch(e){console.warn('Storage read error',e);return fallback}}
+function safeWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){console.error('Storage write error',e);showStatus('Storage warning: browser storage is full or unavailable.');return false}}
+function loadData(){state.invoices=safeRead(STORAGE.invoices,[]);state.master=safeRead(STORAGE.master,[]);state.memory=safeRead(STORAGE.memory,{});state.settings={...state.settings,...safeRead(STORAGE.settings,{})};try{state.apiKey=localStorage.getItem(STORAGE.key)||''}catch(e){state.apiKey=''}if(!Array.isArray(state.invoices))state.invoices=[];if(!Array.isArray(state.master))state.master=[];if(!state.memory||typeof state.memory!=='object'||Array.isArray(state.memory))state.memory={}}
+function uid(){return Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeName(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ')}
+function round3(v){return Math.round((Number(v)||0)*1000)/1000}
+function format3(v){return round3(v).toFixed(3)}
+function parseMoney(v){if(typeof v==='number')return round3(v);if(v===null||v===undefined)return 0;let s=String(v).trim();if(!s||s==='-'||s==='—')return 0;s=s.replace(/[^\d.,\-]/g,'').replace(/,/g,'');const n=Number(s);return Number.isFinite(n)?round3(n):0}
+function parseQty(raw){if(typeof raw==='number')return Number.isFinite(raw)?raw:0;let s=String(raw??'').trim().toLowerCase();if(!s||s==='-'||s==='—')return 0;s=s.replace(/,/g,'.');const dz=s.match(/^(-?\d+(?:\.\d+)?)\s*(?:dz|d|doz|dozen)$/i);if(dz)return Number(dz[1])*12;const f=s.match(/^(-?\d+)\s*\/\s*(\d+)$/);if(f){const d=Number(f[2]);return d?(Number(f[1])/d)*12:0}return /^-?\d+(?:\.\d+)?$/.test(s)?Number(s):0}
+function getGrandTotal(inv){return round3(inv.items.reduce((sum,item)=>sum+parseMoney(item.total),0))}
+function totalStatus(inv){return Math.abs(getGrandTotal(inv)-round3(inv.grandTotal))<=0.001?'MATCHED':'MISMATCH'}
+function showStatus(s){$('scanStatus').textContent=String(s)}function showKeyStatus(s){$('keyStatus').textContent=String(s)}function setProgress(n){$('progressBar').style.width=Math.max(0,Math.min(100,n))+'%'}
+function setBusy(v){state.busy=v;$('cameraBtn').disabled=v;$('singleBtn').disabled=v;$('batchBtn').disabled=v;$('exportBtn').disabled=v}
+function saveKey(v){try{if(v)localStorage.setItem(STORAGE.key,v);else localStorage.removeItem(STORAGE.key);return true}catch(e){showKeyStatus('Unable to save API key. Browser storage may be unavailable.');return false}}
+function getMemoryCorrection(raw){const k=normalizeName(raw);return k&&state.memory[k]?state.memory[k]:null}
+function matchMaster(name){const k=normalizeName(name);return !!k&&state.master.some(x=>normalizeName(x)===k)}
+function updateDashboard(){const lines=state.invoices.reduce((n,i)=>n+i.items.length,0);let matched=0,unmatched=0;state.invoices.forEach(inv=>inv.items.forEach(item=>{if(matchMaster(item.name)&&!item.doubt)matched++;else unmatched++}));$('statInvoices').textContent=state.invoices.length;$('statLines').textContent=lines;$('statMaster').textContent=state.master.length;$('statMemory').textContent=Object.keys(state.memory).length;$('statMatched').textContent=matched;$('statUnmatched').textContent=unmatched}
+function saveInvoicesAndRefresh(){safeWrite(STORAGE.invoices,state.invoices);updateDashboard();renderInvoices()}
+// Tabs
+document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{const tab=btn.dataset.tab;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+tab));if(tab==='invoices')renderInvoices();if(tab==='master')renderMaster();if(tab==='memory')renderMemory()}));
+// Settings
+function initSettings(){$('bookFormat').value=state.settings.bookFormat;$('includeUnmatched').checked=state.settings.includeUnmatched;$('autoCompress').checked=state.settings.autoCompress;$('apiKey').value=state.apiKey;showKeyStatus(state.apiKey?'API Key loaded successfully.':'API Key not configured.')}
+$('bookFormat').addEventListener('change',e=>{state.settings.bookFormat=e.target.value;safeWrite(STORAGE.settings,state.settings)});$('includeUnmatched').addEventListener('change',e=>{state.settings.includeUnmatched=e.target.checked;safeWrite(STORAGE.settings,state.settings)});$('autoCompress').addEventListener('change',e=>{state.settings.autoCompress=e.target.checked;safeWrite(STORAGE.settings,state.settings)});$('showKey').addEventListener('change',e=>{$('apiKey').type=e.target.checked?'text':'password'});
+$('saveKey').addEventListener('click',()=>{const v=$('apiKey').value.trim();if(!v){showKeyStatus('Please enter an API key.');return}if(saveKey(v)){state.apiKey=v;showKeyStatus('API Key saved successfully.')}});$('clearKey').addEventListener('click',()=>{if(!confirm('Clear Gemini API Key?'))return;if(saveKey('')){state.apiKey='';$('apiKey').value='';showKeyStatus('API Key cleared.')}});
+// Master list
+function addMasterItems(lines){const seen=new Set(state.master.map(normalizeName));let added=0;for(const line of lines){const item=String(line??'').trim();const k=normalizeName(item);if(!k||seen.has(k))continue;seen.add(k);state.master.push(item);added++}if(added){safeWrite(STORAGE.master,state.master);updateDashboard()}return added}
+$('addMaster').addEventListener('click',()=>{const v=$('singleMaster').value.trim();if(!v)return;const n=addMasterItems([v]);$('singleMaster').value='';renderMaster();alert(n?'Item added.':'Item already exists.')});$('singleMaster').addEventListener('keydown',e=>{if(e.key==='Enter')$('addMaster').click()});$('bulkAdd').addEventListener('click',()=>{const n=addMasterItems($('bulkMaster').value.split(/\r?\n/));$('bulkMaster').value='';renderMaster();alert(n+' new master items imported.')});
+$('masterFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const txt=await f.text();const lines=txt.split(/\r?\n/).map(line=>f.name.toLowerCase().endsWith('.csv')?line.split(',')[0].replace(/^['"]|['"]$/g,'').trim():line.trim());const n=addMasterItems(lines);renderMaster();alert(n+' items imported.')}catch(err){alert('Unable to read file: '+err.message)}e.target.value=''});
+$('masterSearch').addEventListener('input',renderMaster);function renderMaster(){const q=normalizeName($('masterSearch').value);const arr=state.master.filter(x=>!q||normalizeName(x).includes(q));$('masterCount').textContent=arr.length+' matching items · '+state.master.length+' total';const box=$('masterList');box.replaceChildren();arr.slice(0,300).forEach(item=>{const row=document.createElement('div');row.className='item-row';const name=document.createElement('strong');name.textContent=item;const del=document.createElement('button');del.className='danger small';del.textContent='Delete';del.addEventListener('click',()=>{if(!confirm('Delete '+item+'?'))return;state.master=state.master.filter(x=>normalizeName(x)!==normalizeName(item));safeWrite(STORAGE.master,state.master);renderMaster();updateDashboard()});row.append(name,del);box.append(row)});if(arr.length>300){const p=document.createElement('p');p.className='muted';p.textContent='Showing first 300 results. Refine your search to see other items.';box.append(p)}if(!arr.length)box.innerHTML='<div class="empty">No master items found.</div>'}
+$('clearMaster').addEventListener('click',()=>{if(!confirm('Permanently clear all master items?'))return;state.master=[];safeWrite(STORAGE.master,state.master);renderMaster();updateDashboard()});
+// AI memory
+function saveCorrection(raw,corrected){const k=normalizeName(raw),v=String(corrected??'').trim();if(!k||!v)return;state.memory[k]=v;safeWrite(STORAGE.memory,state.memory);updateDashboard()}
+$('memorySearch').addEventListener('input',renderMemory);function renderMemory(){const q=normalizeName($('memorySearch').value);const entries=Object.entries(state.memory).filter(([raw,v])=>!q||normalizeName(raw).includes(q)||normalizeName(v).includes(q));$('memoryCount').textContent=entries.length+' entries · '+Object.keys(state.memory).length+' total';const box=$('memoryList');box.replaceChildren();entries.slice(0,500).forEach(([raw,value])=>{const row=document.createElement('div');row.className='memory-row item-row';const left=document.createElement('div');left.innerHTML='<small class="muted">RAW TEXT</small><br><strong>'+escapeHTML(raw)+'</strong>';const right=document.createElement('div');right.innerHTML='<small class="muted">CORRECTED ITEM</small><br><strong>'+escapeHTML(value)+'</strong>';const del=document.createElement('button');del.className='danger small';del.textContent='Remove';del.addEventListener('click',()=>{if(!confirm('Remove this memory entry?'))return;delete state.memory[raw];safeWrite(STORAGE.memory,state.memory);renderMemory();updateDashboard()});row.append(left,right,del);box.append(row)});if(!entries.length)box.innerHTML='<div class="empty">No AI memory entries.</div>'}
+// Image preparation and Gemini Vision
+async function prepareImage(file){if(!state.settings.autoCompress)return file;if(!file.type.startsWith('image/'))throw new Error('Unsupported image file.');if(typeof createImageBitmap==='undefined')return file;let bitmap;try{bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable.');ctx.drawImage(bitmap,0,0,w,h);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image compression failed.')),'image/jpeg',0.82));return new File([blob],'invoice.jpg',{type:'image/jpeg'})}finally{if(bitmap)bitmap.close()}}
+function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result||''),i=s.indexOf(',');if(i<0)reject(new Error('Invalid image encoding.'));else resolve(s.slice(i+1))};r.onerror=()=>reject(new Error('Unable to read image.'));r.readAsDataURL(blob)})}
+function extractJSON(text){let s=String(text??'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');try{return JSON.parse(s)}catch(e){}const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(s.slice(a,b+1));throw new Error('AI did not return valid JSON.')}
+async function geminiExtract(file){
+ if(!state.apiKey)throw new Error('Please save Gemini API Key first.');
+ const prepared=await prepareImage(file);
+ const base64=await blobToBase64(prepared);
+ const mime=prepared.type==='image/png'?'image/png':prepared.type==='image/webp'?'image/webp':'image/jpeg';
+ const prompt=`You are a meticulous OCR and data-entry specialist for handwritten Kuwaiti cosmetics invoices. Read the attached image visually, line by line, and return ONLY valid JSON.
+
+Required JSON shape:
+{"invoiceNo":"","date":"","grandTotal":0,"grandTotalDoubt":false,"grandTotalConfidence":0,"items":[{"name":"","qtyRaw":"","total":0,"doubt":false,"nameConfidence":0,"qtyConfidence":0,"totalConfidence":0}]}
+
+ACCURACY RULES:
+1. Read every visible product row from top to bottom. Create exactly one item object per visible item row. Do not merge adjacent rows and do not duplicate rows.
+2. Read columns independently: product description, quantity, and that row's line amount. Never take a unit price or quantity as the line amount.
+3. Preserve the handwritten product wording as closely as possible. Preserve brand, product range, shade/colour code, model/code, size and unit exactly (for example 30ml, 100 ml, 50g, 2pcs, dz). Do not replace a product with a guessed popular brand or a similar product.
+4. Keep qtyRaw exactly as written (examples: 1dz, 1.5dz, 1/2, 1/4, 6, 10pcs). Do not convert dozen or fractions. Do not calculate quantity.
+5. Extract each line TOTAL and the written GRAND TOTAL as Kuwaiti Dinar numeric values with 3 decimal places. If the page has separate KD and fils columns, combine them: 1 KD + 250 fils = 1.250; blank KD + 500 fils = 0.500.
+6. Do not calculate or force line totals to match the grand total. Do not invent missing values, complete clipped text, or infer an unreadable digit from arithmetic.
+7. If a character, number, product name, quantity, line total, invoice number or date is uncertain, transcribe only what is genuinely visible and set the relevant doubt flag true. If a numeric amount cannot be read, return 0 and set its doubt flag true.
+8. Confidence fields must be numbers from 0 to 1 based only on visual certainty. Use 0.99 for clearly legible text; lower values for uncertain handwriting. A value below 0.85 must be considered doubtful.
+9. Ignore decorative headings and column labels; do not treat them as products. Include actual item rows only.
+10. Return invoiceNo and date exactly as written where legible. Never invent a missing invoice number or date.
+11. Use JSON booleans for doubt flags and JSON numbers for totals/confidence. No markdown, no explanation, no extra keys.`;
+ const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(state.apiKey);
+ const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:base64}}]}],generationConfig:{temperature:0,responseMimeType:'application/json'}})});
+ if(!res.ok){let msg='Gemini API error: '+res.status;try{const d=await res.json();msg=d.error?.message||msg}catch(e){}throw new Error(msg)}
+ const data=await res.json();
+ const text=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');
+ if(!text)throw new Error('Gemini returned an empty response.');
+ return extractJSON(text);
+}
+function normalizeInvoice(data){
+ const inv={id:uid(),invoiceNo:String(data.invoiceNo??'').trim(),date:String(data.date??'').trim(),grandTotal:parseMoney(data.grandTotal),grandTotalDoubt:Boolean(data.grandTotalDoubt)||Number(data.grandTotalConfidence)<0.85,items:[],createdAt:Date.now()};
+ const items=Array.isArray(data.items)?data.items:[];
+ inv.items=items.map(x=>{
+  const rawName=String(x?.name??'').trim();
+  const memory=getMemoryCorrection(rawName);
+  return {id:uid(),name:memory||rawName,originalName:rawName,masterSuggestion:'',qtyRaw:String(x?.qtyRaw??'').trim(),qty:parseQty(x?.qtyRaw),total:parseMoney(x?.total),doubt:Boolean(x?.doubt)||Number(x?.nameConfidence)<0.85||Number(x?.qtyConfidence)<0.85||Number(x?.totalConfidence)<0.85,memoryApplied:Boolean(memory)};
+ });
+ return inv;
+}
+async function processFiles(files){if(state.busy)return;if(!state.apiKey){alert('Please save your Gemini API Key in the API Key tab before scanning.');return}if(!files.length)return;setBusy(true);setProgress(0);let ok=0,failed=0;const errors=[];try{for(let i=0;i<files.length;i++){const file=files[i];showStatus('Processing invoice '+(i+1)+' of '+files.length+'\nFile: '+file.name+'\nPlease wait...');try{if(!file.type||!file.type.startsWith('image/'))throw new Error('Selected file is not a supported image.');const data=await geminiExtract(file);const inv=normalizeInvoice(data);if(!inv.items.length)throw new Error('AI returned no item rows. Please use a clearer invoice photo.');state.invoices.push(inv);ok++;safeWrite(STORAGE.invoices,state.invoices);updateDashboard()}catch(err){failed++;const message=err&&err.message?err.message:String(err);errors.push((i+1)+'. '+file.name+': '+message);console.error('Invoice processing error',err)}setProgress((i+1)/files.length*100);await new Promise(r=>setTimeout(r,100))}let report='Batch completed.\nPhotos: '+files.length+'\nSuccessful: '+ok+'\nFailed: '+failed+'\nSaved invoices: '+state.invoices.length;if(errors.length){report+='\n\nERROR DETAILS:\n'+errors.join('\n\n')+'\n\nCheck API key, Gemini API access/quota, and Internet connection.'}else{report+='\nAll selected photos were processed.'}showStatus(report);if(ok)renderInvoices()}catch(fatal){showStatus('Batch stopped: '+(fatal&&fatal.message?fatal.message:String(fatal)))}finally{setBusy(false)}}
+// File picker buttons: keep inputs visually hidden, but trigger only from direct user click.
+$('cameraBtn').addEventListener('click',()=>$('cameraInput').click());$('singleBtn').addEventListener('click',()=>$('singleInput').click());$('batchBtn').addEventListener('click',()=>$('batchInput').click());
+function handleImageInput(input){input.addEventListener('change',()=>{const files=Array.from(input.files||[]);$('previewList').replaceChildren();files.slice(0,8).forEach(file=>{if(!file.type.startsWith('image/'))return;const img=document.createElement('img');const url=URL.createObjectURL(file);img.src=url;img.alt=file.name;img.onload=()=>URL.revokeObjectURL(url);$('previewList').append(img)});if(files.length)processFiles(files);input.value=''})}
+handleImageInput($('cameraInput'));handleImageInput($('singleInput'));handleImageInput($('batchInput'));
+// Invoice editor
+function createInvoiceField(label,value,onChange){const wrap=document.createElement('div'),lab=document.createElement('label'),input=document.createElement('input');lab.textContent=label;input.value=value??'';input.addEventListener('change',()=>onChange(input.value.trim()));wrap.append(lab,input);return wrap}
+function editDistance(a,b){
+ const x=String(a),y=String(b);if(Math.abs(x.length-y.length)>5)return 99;
+ const prev=Array.from({length:y.length+1},(_,i)=>i);
+ for(let i=1;i<=x.length;i++){
+  let diagonal=prev[0];prev[0]=i;
+  for(let j=1;j<=y.length;j++){
+   const old=prev[j];prev[j]=Math.min(prev[j]+1,prev[j-1]+1,diagonal+(x[i-1]===y[j-1]?0:1));diagonal=old;
+  }
+ }
+ return prev[y.length];
+}
+function rankMasterSuggestions(query){
+ const q=normalizeName(query);if(!q)return [];
+ const tokens=q.split(' ').filter(Boolean);const ranked=[];
+ for(const name of state.master){
+  const n=normalizeName(name);if(!n)continue;
+  const words=n.split(' ');let score=0,reason='Related candidate';
+  if(n===q){score=1200;reason='Exact text match';}
+  else if(n.startsWith(q)){score=1050;reason='Starts with full text';}
+  else if(n.includes(q)){score=950;reason='Contains full text';}
+  else {
+   const exactTokens=tokens.filter(t=>words.includes(t)).length;
+   const partialTokens=tokens.filter(t=>words.some(w=>w.includes(t)||t.includes(w))).length;
+   const coverage=partialTokens/Math.max(tokens.length,1);
+   if(exactTokens===tokens.length){score=850+exactTokens*10;reason='All words matched';}
+   else if(coverage>=0.75){score=650+Math.round(coverage*100);reason='Most words matched';}
+   else if(tokens.length===1){
+    const close=words.reduce((best,w)=>Math.min(best,editDistance(q,w)),99);
+    const similarity=1-close/Math.max(q.length,1);
+    if(similarity>=0.72){score=400+Math.round(similarity*100);reason='Possible spelling/OCR match';}
+   } else if(coverage>=0.5){score=350+Math.round(coverage*100);reason='Partial word match';}
+  }
+  if(score>0)ranked.push({name,score,reason});
+ }
+ return ranked.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).slice(0,12);
+}
+function getMasterSuggestion(item){
+ const list=rankMasterSuggestions(item.name||item.originalName||'');
+ const saved=String(item.masterSuggestion||'').trim();
+ if(saved&&state.master.some(x=>normalizeName(x)===normalizeName(saved)))return {name:state.master.find(x=>normalizeName(x)===normalizeName(saved)),list,reason:'Manually selected'};
+ return {name:list.length?list[0].name:'',list,reason:list.length?list[0].reason:'No related master item'};
+}
+function closeMasterSuggestions(panel){panel.replaceChildren();panel.hidden=true}
+function renderInvoices(){
+ const box=$('invoiceList');box.replaceChildren();
+ if(!state.invoices.length){box.innerHTML='<div class="empty">No invoices scanned yet.</div>';return;}
+ state.invoices.forEach((inv,ii)=>{
+  const card=document.createElement('div');card.className='invoice-card';
+  const head=document.createElement('div');head.className='invoice-head';
+  const title=document.createElement('strong');title.textContent='Invoice '+(ii+1);
+  const status=document.createElement('span');status.className='tag '+(totalStatus(inv)==='MATCHED'?'ok':'bad');status.textContent=totalStatus(inv);
+  const delInv=document.createElement('button');delInv.className='danger small';delInv.textContent='Delete Invoice';
+  delInv.addEventListener('click',()=>{if(!confirm('Delete this invoice permanently?'))return;state.invoices.splice(ii,1);safeWrite(STORAGE.invoices,state.invoices);renderInvoices();updateDashboard();});
+  head.append(title,status,delInv);card.append(head);
+  const meta=document.createElement('div');meta.className='invoice-meta';
+  meta.append(createInvoiceField('Invoice No',inv.invoiceNo,v=>{inv.invoiceNo=v;saveInvoicesAndRefresh();}),createInvoiceField('Date',inv.date,v=>{inv.date=v;saveInvoicesAndRefresh();}));card.append(meta);
+  const wrap=document.createElement('div');wrap.className='table-wrap';
+  const table=document.createElement('table');
+  table.innerHTML='<thead><tr><th>AI Extracted / Edited Item</th><th>Master List Suggestion (Copy if correct)</th><th>Qty Raw</th><th>Qty Pieces</th><th>Total K.D.</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody>';
+  const tbody=table.querySelector('tbody');
+  inv.items.forEach((item,ix)=>{
+   const tr=document.createElement('tr');
+   const unmatched=!matchMaster(item.name);tr.className=item.doubt?'doubtful':unmatched?'unmatched':'';
+   // Column 1: preserve the OCR text as the editable transcription.
+   const nameTd=document.createElement('td');
+   const name=document.createElement('input');name.className='name-input';name.value=item.name||'';name.setAttribute('aria-label','AI extracted item name');name.setAttribute('autocomplete','off');name.placeholder='AI extracted item';
+   name.addEventListener('change',()=>{
+    const typed=name.value.trim();if(!typed)return;
+    const raw=item.originalName||item.name;
+    if(normalizeName(raw)!==normalizeName(typed))saveCorrection(raw,typed);
+    item.name=typed;item.masterSuggestion='';safeWrite(STORAGE.invoices,state.invoices);updateDashboard();
+    refreshMasterCell();refreshStatus();
+   });
+   nameTd.append(name);
+   // Column 2: separate exact/near Master List candidate. It never overwrites OCR text.
+   const masterTd=document.createElement('td');masterTd.className='master-match-cell';
+   const select=document.createElement('select');select.setAttribute('aria-label','Master List suggestion');
+   const copyRow=document.createElement('div');copyRow.className='master-match-actions';
+   const copyBtn=document.createElement('button');copyBtn.type='button';copyBtn.className='secondary small';copyBtn.textContent='Copy suggestion';
+   const useBtn=document.createElement('button');useBtn.type='button';useBtn.className='secondary small';useBtn.textContent='Use in Item 1';
+   const note=document.createElement('div');note.className='match-note';
+   function refreshMasterCell(){
+    const result=getMasterSuggestion(item);select.replaceChildren();
+    const blank=document.createElement('option');blank.value='';blank.textContent=result.list.length?'Select Master Item…':'No related Master Item';select.append(blank);
+    result.list.forEach((candidate,index)=>{const option=document.createElement('option');option.value=candidate.name;option.textContent=candidate.name;select.append(option);});
+    const chosen=result.name;
+    if(chosen){select.value=chosen;item.masterSuggestion=chosen;note.textContent=result.reason+' · Please verify before copying.';}
+    else{select.value='';item.masterSuggestion='';note.textContent='No suggestion. Search or add item in Master tab.';}
+   }
+   select.addEventListener('change',()=>{item.masterSuggestion=select.value;safeWrite(STORAGE.invoices,state.invoices);const picked=getMasterSuggestion(item);note.textContent=select.value?'Selected from Master List · Verify product/size/shade.':'No suggestion selected.';});
+   async function copySuggestion(){const value=select.value||item.masterSuggestion||'';if(!value){alert('No Master List suggestion to copy.');return;}try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);}else{const temp=document.createElement('textarea');temp.value=value;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();const ok=document.execCommand('copy');temp.remove();if(!ok)throw new Error('Clipboard permission denied');}copyBtn.textContent='Copied ✓';setTimeout(()=>copyBtn.textContent='Copy suggestion',1200);}catch(err){alert('Copy failed. Please select the suggestion and copy manually.');}}
+   copyBtn.addEventListener('click',copySuggestion);
+   useBtn.addEventListener('click',()=>{if(!select.value){alert('Select a Master List item first.');return;}const previous=item.name;item.name=select.value;name.value=select.value;if(normalizeName(previous)!==normalizeName(select.value))saveCorrection(item.originalName||previous,select.value);safeWrite(STORAGE.invoices,state.invoices);updateDashboard();refreshStatus();});
+   copyRow.append(copyBtn,useBtn);masterTd.append(select,copyRow,note);refreshMasterCell();
+   const qtyTd=document.createElement('td'),qty=document.createElement('input');qty.value=item.qtyRaw||'';
+   const piecesTd=document.createElement('td'),pieces=document.createElement('span');pieces.textContent=String(parseQty(item.qtyRaw));
+   qty.addEventListener('change',()=>{item.qtyRaw=qty.value.trim();item.qty=parseQty(item.qtyRaw);pieces.textContent=String(item.qty);safeWrite(STORAGE.invoices,state.invoices);});qtyTd.append(qty);piecesTd.append(pieces);
+   const totalTd=document.createElement('td'),total=document.createElement('input');total.type='number';total.step='0.001';total.min='0';total.value=format3(item.total);total.addEventListener('change',()=>{item.total=parseMoney(total.value);saveInvoicesAndRefresh();});totalTd.append(total);
+   const statusTd=document.createElement('td'),tag=document.createElement('span');statusTd.append(tag);
+   function refreshStatus(){const isMatched=matchMaster(item.name);tr.className=item.doubt?'doubtful':isMatched?'':'unmatched';tag.className='tag '+(item.doubt?'bad':isMatched?'ok':'warn');tag.textContent=item.doubt?'DOUBTFUL':isMatched?'MATCHED':'UNMATCHED';}
+   refreshStatus();
+   const actionTd=document.createElement('td'),del=document.createElement('button');del.className='danger small';del.textContent='Delete';del.addEventListener('click',()=>{if(!confirm('Delete this invoice item?'))return;inv.items.splice(ix,1);saveInvoicesAndRefresh();});actionTd.append(del);
+   tr.append(nameTd,masterTd,qtyTd,piecesTd,totalTd,statusTd,actionTd);tbody.append(tr);
+  });
+  wrap.append(table);card.append(wrap);
+  const totalArea=document.createElement('div');totalArea.className='invoice-total';
+  const calculated=document.createElement('strong');calculated.textContent='Calculated: '+format3(getGrandTotal(inv))+' K.D.';
+  const field=document.createElement('div');field.style.width='145px';const lab=document.createElement('label');lab.textContent='Written Grand Total';
+  const grand=document.createElement('input');grand.type='number';grand.step='0.001';grand.value=format3(inv.grandTotal);grand.addEventListener('change',()=>{inv.grandTotal=parseMoney(grand.value);saveInvoicesAndRefresh();});field.append(lab,grand);totalArea.append(calculated,field);card.append(totalArea);
+  const bottom=document.createElement('div');bottom.style.padding='0 12px 12px';
+  if(inv.grandTotalDoubt){const warn=document.createElement('span');warn.className='tag bad';warn.textContent='GRAND TOTAL DOUBTFUL';bottom.append(warn);}
+  const add=document.createElement('button');add.className='secondary small';add.textContent='+ Add Item Row';add.addEventListener('click',()=>{inv.items.push({id:uid(),name:'',originalName:'',masterSuggestion:'',qtyRaw:'',qty:0,total:0,doubt:true,memoryApplied:false});saveInvoicesAndRefresh();});bottom.append(add);card.append(bottom);box.append(card);
+ });
+}
+$('refreshInvoices').addEventListener('click',renderInvoices);$('clearInvoices').addEventListener('click',()=>{if(!confirm('Delete ALL scanned invoices? This cannot be undone.'))return;state.invoices=[];safeWrite(STORAGE.invoices,state.invoices);renderInvoices();updateDashboard()});
+// Excel export
+let sheetJSLoading=null;function loadSheetJS(){if(window.XLSX)return Promise.resolve(window.XLSX);if(sheetJSLoading)return sheetJSLoading;sheetJSLoading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';script.async=true;script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error('SheetJS loaded but XLSX is unavailable.'));script.onerror=()=>{sheetJSLoading=null;reject(new Error('Unable to load SheetJS. Check Internet connection.'))};document.head.append(script)});return sheetJSLoading}
+async function exportExcel(){
+ if(!state.invoices.length){alert('No invoices available for export.');return}
+ try{
+  $('exportBtn').disabled=true;
+  showStatus('Preparing Excel workbook...');
+  const XLSX=await loadSheetJS();
+  const itemRows=[['Invoice No','Date','AI Extracted / Edited Item','Master List Suggestion','Qty Raw','Qty (Pieces)','Total (K.D.)','Status']];
+  const summaryRows=[];
+  state.invoices.forEach((inv,invoiceIndex)=>{
+   let calculated=0,lineCount=0;
+   inv.items.forEach(item=>{
+    const unmatched=!matchMaster(item.name);
+    if(unmatched&&!state.settings.includeUnmatched)return;
+    calculated+=parseMoney(item.total);
+    lineCount++;
+    itemRows.push([
+     inv.invoiceNo,inv.date,item.name,(item.masterSuggestion||getMasterSuggestion(item).name||''),item.qtyRaw,parseQty(item.qtyRaw),
+     round3(item.total),item.doubt?'DOUBTFUL':unmatched?'UNMATCHED':'MATCHED'
+    ]);
+   });
+   itemRows.push([
+    inv.invoiceNo,inv.date,'GRAND TOTAL','','','',round3(inv.grandTotal),totalStatus(inv)
+   ]);
+   summaryRows.push({
+    'Invoice No':inv.invoiceNo,
+    'Date':inv.date,
+    'Line Count':lineCount,
+    'Calculated Sum (K.D.)':round3(calculated),
+    'Written Grand Total (K.D.)':round3(inv.grandTotal),
+    'Check Status':Math.abs(calculated-inv.grandTotal)<=0.001?'MATCHED':'MISMATCH'
+   });
+   if(invoiceIndex<state.invoices.length-1)itemRows.push([]);
+  });
+  const wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.aoa_to_sheet(itemRows);
+  const ws2=XLSX.utils.json_to_sheet(summaryRows);
+  ws1['!cols']=[{wch:16},{wch:14},{wch:38},{wch:42},{wch:14},{wch:14},{wch:17},{wch:15}];
+  ws2['!cols']=[{wch:16},{wch:14},{wch:12},{wch:22},{wch:25},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Cosmetics_Items');
+  XLSX.utils.book_append_sheet(wb,ws2,'Invoice_Summary');
+  const filename='Hyder_Cosmetics_Invoices_'+new Date().toISOString().slice(0,10)+'.xlsx';
+  XLSX.writeFile(wb,filename);
+  showStatus('Excel exported successfully.\nFile: '+filename);
+ }catch(err){
+  console.error(err);
+  showStatus('Excel export failed: '+err.message);
+  alert(err.message);
+ }finally{$('exportBtn').disabled=state.busy}
+}
+$('exportBtn').addEventListener('click',exportExcel);
+// Backup / Restore: versioned JSON, excludes Gemini API key for security.
+function createBackup(){return {app:'Hyder Cosmetics Invoice Scanner',backupVersion:1,createdAt:new Date().toISOString(),data:{invoices:state.invoices,master:state.master,memory:state.memory,settings:state.settings}}}
+$('backupBtn').addEventListener('click',()=>{try{const backup=createBackup();const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Hyder_Scanner_Backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('backupStatus').textContent='Backup file generated. Save it somewhere safe.\nInvoices: '+state.invoices.length+'\nMaster items: '+state.master.length+'\nAI Memory entries: '+Object.keys(state.memory).length+'\nAPI Key: not included.'}catch(err){$('backupStatus').textContent='Backup failed: '+err.message;alert('Backup failed: '+err.message)}});
+$('restoreChooseBtn').addEventListener('click',()=>{$('restoreFile').click()});
+$('restoreFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const d=parsed&&parsed.data;if(!parsed||parsed.app!=='Hyder Cosmetics Invoice Scanner'||parsed.backupVersion!==1||!d)throw new Error('This is not a supported Hyder Scanner backup file.');if(!Array.isArray(d.invoices)||!Array.isArray(d.master)||!d.memory||typeof d.memory!=='object'||Array.isArray(d.memory)||!d.settings||typeof d.settings!=='object'||Array.isArray(d.settings))throw new Error('Backup data is incomplete or invalid. Nothing was changed.');const summary='Backup date: '+(parsed.createdAt||'Unknown')+'\nInvoices: '+d.invoices.length+'\nMaster items: '+d.master.length+'\nAI Memory entries: '+Object.keys(d.memory).length+'\n\nThis will REPLACE the current data. Continue?';if(!confirm(summary))return;const nextSettings={bookFormat:'18',includeUnmatched:true,autoCompress:true,...d.settings};const writes=[[STORAGE.invoices,d.invoices],[STORAGE.master,d.master],[STORAGE.memory,d.memory],[STORAGE.settings,nextSettings]];for(const [key,value] of writes){if(!safeWrite(key,value))throw new Error('Could not save restored data. Check browser storage space/permissions.');}state.invoices=d.invoices;state.master=d.master;state.memory=d.memory;state.settings=nextSettings;initSettings();updateDashboard();renderInvoices();renderMaster();renderMemory();$('backupStatus').textContent='Restore completed successfully.\nInvoices: '+state.invoices.length+'\nMaster items: '+state.master.length+'\nAI Memory entries: '+Object.keys(state.memory).length+'\nYour existing API Key was left unchanged.';alert('Backup restored successfully.')}catch(err){$('backupStatus').textContent='Restore failed: '+err.message;alert('Restore failed: '+err.message)}finally{e.target.value=''}});
+function init(){loadData();initSettings();updateDashboard();renderInvoices();renderMaster();renderMemory()}init();
+</script>
+</body>
+</html>
